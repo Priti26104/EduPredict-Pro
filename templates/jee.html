@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}JEE Main Predictor{% endblock %}
+
+{% block content %}
+<div class="predictor-card">
+    <div class="predictor-header">
+        <h1><i class="fas fa-trophy"></i> JEE Main CAP Round Predictor</h1>
+        <p class="lead">Analyze admission chances across CAP rounds for IIITs & NITs</p>
+    </div>
+
+    <div class="alert alert-info">
+        <h5><i class="fas fa-info-circle"></i> How to use this predictor</h5>
+        <ol class="mb-0">
+            <li>Enter your JEE Main rank</li>
+            <li>Select your category and gender</li>
+            <li>Choose your preferred branch</li>
+            <li>Select which CAP rounds to analyze</li>
+            <li>Click the analyze button to see results</li>
+        </ol>
+    </div>
+
+    <form id="jee-predictor-form">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-section">
+                    <h5><i class="fas fa-user-graduate"></i> Your Details</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Your JEE Main Rank</label>
+                        <input type="number" class="form-control" id="jee_rank" name="jee_rank" 
+                               min="1" max="500000" value="25000" required>
+                        <small class="form-text text-muted">Enter your All India Rank (AIR)</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Institute Type</label>
+                        <div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="institute_type" 
+                                       value="IIITs" id="iiits">
+                                <label class="form-check-label" for="iiits">IIITs</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="institute_type" 
+                                       value="NITs" id="nits">
+                                <label class="form-check-label" for="nits">NITs</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="institute_type" 
+                                       value="Both" id="both" checked>
+                                <label class="form-check-label" for="both">Both</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="OPEN">OPEN</option>
+                            <option value="OBC-NCL">OBC-NCL</option>
+                            <option value="SC">SC</option>
+                            <option value="ST">ST</option>
+                            <option value="EWS">EWS</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-section">
+                    <h5><i class="fas fa-cog"></i> Preferences</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Gender</label>
+                        <select class="form-select" id="gender" name="gender" required>
+                            <option value="Gender-Neutral">Gender-Neutral</option>
+                            <option value="Female-only">Female-only</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Preferred Branch</label>
+                        <select class="form-select" id="branch" name="branch" required>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Electrical">Electrical</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Information Technology">Information Technology</option>
+                            <option value="All Branches">All Branches</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Select CAP Rounds to Analyze</label>
+                        <select class="form-select" id="selected_rounds" name="selected_rounds" multiple size="4" required>
+                            <option value="CAP Round 1" selected>CAP Round 1</option>
+                            <option value="CAP Round 2">CAP Round 2</option>
+                            <option value="CAP Round 3" selected>CAP Round 3</option>
+                            <option value="CAP Round 4">CAP Round 4</option>
+                            <option value="CAP Round 5">CAP Round 5</option>
+                        </select>
+                        <small class="form-text text-muted">Hold Ctrl/Cmd to select multiple rounds</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="button" class="btn btn-primary btn-lg" onclick="analyzeJEEResults()">
+                <i class="fas fa-chart-line"></i> Analyze Selected CAP Rounds
+            </button>
+        </div>
+    </form>
+
+    <div id="jee-results" class="mt-4">
+        <!-- Results will be displayed here -->
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function analyzeJEEResults() {
+    const form = document.getElementById('jee-predictor-form');
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData);
+    
+    // Handle multiple selections
+    data.selected_rounds = Array.from(document.getElementById('selected_rounds').selectedOptions)
+        .map(option => option.value);
+
+    const submitBtn = document.querySelector('#jee-results').previousElementSibling.querySelector('button');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+
+    fetch('/api/jee_predict', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            displayJEEResults(result.results);
+        } else {
+            showAlert('Error: ' + result.error, 'danger');
+        }
+    })
+    .catch(error => {
+        showAlert('Network error: ' + error.message, 'danger');
+    })
+    .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-chart-line"></i> Analyze Selected CAP Rounds';
+    });
+}
+
+function displayJEEResults(results) {
+    const resultsContainer = document.getElementById('jee-results');
+    
+    if ((!results.iiit || Object.keys(results.iiit).length === 0) && 
+        (!results.nit || Object.keys(results.nit).length === 0)) {
+        resultsContainer.innerHTML = `
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                No college options found in the selected CAP rounds for your criteria.
+            </div>
+        `;
+        return;
+    }
+
+    let resultsHtml = '';
+
+    // Display IIIT Results
+    if (results.iiit && Object.keys(results.iiit).length > 0) {
+        resultsHtml += `<div class="results-section"><h3><i class="fas fa-university"></i> IIIT Analysis</h3>`;
+        
+        for (const [roundName, roundData] of Object.entries(results.iiit)) {
+            resultsHtml += `
+                <div class="round-results mb-4">
+                    <h5 class="text-primary">${roundName} - ${roundData.length} Options</h5>
+                    <div class="data-table">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Institute</th>
+                                    <th>Academic Program</th>
+                                    <th>Closing Rank</th>
+                                    <th>Seat Type</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${roundData.map(college => `
+                                    <tr>
+                                        <td>${college.Institute || 'N/A'}</td>
+                                        <td>${college['Academic Program Name'] || 'N/A'}</td>
+                                        <td>${college['Closing Rank'] || 'N/A'}</td>
+                                        <td>${college['Seat Type'] || 'N/A'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+        resultsHtml += `</div>`;
+    }
+
+    // Display NIT Results
+    if (results.nit && Object.keys(results.nit).length > 0) {
+        resultsHtml += `<div class="results-section"><h3><i class="fas fa-school"></i> NIT Analysis</h3>`;
+        
+        for (const [roundName, roundData] of Object.entries(results.nit)) {
+            resultsHtml += `
+                <div class="round-results mb-4">
+                    <h5 class="text-primary">${roundName} - ${roundData.length} Options</h5>
+                    <div class="data-table">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Institute</th>
+                                    <th>Academic Program</th>
+                                    <th>Closing Rank</th>
+                                    <th>Seat Type</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${roundData.map(college => `
+                                    <tr>
+                                        <td>${college.Institute || 'N/A'}</td>
+                                        <td>${college['Academic Program Name'] || 'N/A'}</td>
+                                        <td>${college['Closing Rank'] || 'N/A'}</td>
+                                        <td>${college['Seat Type'] || 'N/A'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+        resultsHtml += `</div>`;
+    }
+
+    resultsContainer.innerHTML = resultsHtml;
+}
+</script>
+{% endblock %}

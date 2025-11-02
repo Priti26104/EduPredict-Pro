@@ -1,0 +1,511 @@
+{% extends "base.html" %}
+
+{% block title %}College Analytics{% endblock %}
+
+{% block content %}
+<div class="predictor-container">
+    <div class="predictor-card">
+        <div class="predictor-header">
+            <div class="header-icon">
+                <i class="fas fa-chart-network"></i>
+            </div>
+            <div class="header-content">
+                <h1 class="predictor-title">College Analytics</h1>
+                <p class="predictor-subtitle">Comprehensive analytics and trends for engineering and pharmacy colleges</p>
+            </div>
+        </div>
+
+        <div class="analytics-tabs-container">
+            <div class="analytics-tabs">
+                <button class="analytics-tab active" data-tab="engineering">
+                    <div class="tab-icon">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <span class="tab-text">Engineering Analytics</span>
+                    <div class="tab-indicator"></div>
+                </button>
+                <button class="analytics-tab" data-tab="pharmacy">
+                    <div class="tab-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <span class="tab-text">Pharmacy Analytics</span>
+                    <div class="tab-indicator"></div>
+                </button>
+            </div>
+        </div>
+
+        <div class="analytics-content">
+            <!-- Engineering Analytics Tab -->
+            <div class="analytics-tab-pane active" id="engineering-analytics">
+                <div class="analytics-filters">
+                    <div class="filter-section">
+                        <div class="section-header">
+                            <i class="fas fa-filter"></i>
+                            <h5>Engineering Analytics Filters</h5>
+                        </div>
+                        <div class="filter-controls">
+                            <div class="filter-group">
+                                <label class="form-label">
+                                    <i class="fas fa-layer-group"></i>
+                                    Select CAP Round
+                                </label>
+                                <select class="form-select custom-select" id="engineering-cap-round">
+                                    <option value="CAP 1">CAP Round 1</option>
+                                    <option value="CAP 2">CAP Round 2</option>
+                                    <option value="CAP 3">CAP Round 3</option>
+                                </select>
+                            </div>
+                            <button class="btn-refresh" onclick="loadEngineeringAnalytics()">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="engineering-analytics-results" class="analytics-results">
+                    <div class="loading-state">
+                        <div class="spinner-container">
+                            <div class="spinner"></div>
+                        </div>
+                        <p>Loading engineering analytics...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pharmacy Analytics Tab -->
+            <div class="analytics-tab-pane" id="pharmacy-analytics">
+                <div class="analytics-filters">
+                    <div class="filter-section">
+                        <div class="section-header">
+                            <i class="fas fa-filter"></i>
+                            <h5>Pharmacy Analytics Filters</h5>
+                        </div>
+                        <div class="filter-controls">
+                            <div class="filter-group">
+                                <label class="form-label">
+                                    <i class="fas fa-layer-group"></i>
+                                    Select CAP Round
+                                </label>
+                                <select class="form-select custom-select" id="pharmacy-cap-round">
+                                    <option value="CAP 1">CAP Round 1</option>
+                                    <option value="CAP 2">CAP Round 2</option>
+                                    <option value="CAP 3">CAP Round 3</option>
+                                </select>
+                            </div>
+                            <button class="btn-refresh" onclick="loadPharmacyAnalytics()">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pharmacy-analytics-results" class="analytics-results">
+                    <div class="loading-state">
+                        <div class="spinner-container">
+                            <div class="spinner"></div>
+                        </div>
+                        <p>Loading pharmacy analytics...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load initial analytics
+    loadEngineeringAnalytics();
+    
+    // Add event listeners for tab changes
+    document.querySelectorAll('.analytics-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            const targetTab = this.getAttribute('data-tab');
+            
+            // Update active tab
+            document.querySelectorAll('.analytics-tab').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Update active content
+            document.querySelectorAll('.analytics-tab-pane').forEach(pane => pane.classList.remove('active'));
+            document.getElementById(`${targetTab}-analytics`).classList.add('active');
+            
+            // Load data for the selected tab
+            if (targetTab === 'engineering') {
+                loadEngineeringAnalytics();
+            } else {
+                loadPharmacyAnalytics();
+            }
+        });
+    });
+});
+
+function loadEngineeringAnalytics() {
+    const capRound = document.getElementById('engineering-cap-round').value;
+    const resultsContainer = document.getElementById('engineering-analytics-results');
+    
+    resultsContainer.innerHTML = `
+        <div class="loading-state">
+            <div class="spinner-container">
+                <div class="spinner"></div>
+            </div>
+            <p>Loading engineering analytics...</p>
+        </div>
+    `;
+
+    fetch('/api/analytics/engineering', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ cap_round: capRound })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayEngineeringAnalytics(data);
+        } else {
+            showAnalyticsError('engineering-analytics-results', `Error loading analytics: ${data.error}`);
+        }
+    })
+    .catch(error => {
+        showAnalyticsError('engineering-analytics-results', `Network error: ${error.message}`);
+    });
+}
+
+function displayEngineeringAnalytics(data) {
+    const resultsContainer = document.getElementById('engineering-analytics-results');
+    
+    // Create charts
+    const branchDistributionChart = createPieChart(
+        data.branch_distribution, 
+        'Branch Distribution', 
+        'engineering-branch-distribution',
+        'engineering'
+    );
+    
+    const cityDistributionChart = createBarChart(
+        data.city_distribution, 
+        'City-wise College Distribution', 
+        'engineering-city-distribution',
+        'engineering'
+    );
+
+    resultsContainer.innerHTML = `
+        <div class="analytics-grid">
+            <div class="analytics-card">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <i class="fas fa-code-branch"></i>
+                        <h4>Branch Distribution</h4>
+                    </div>
+                    <div id="engineering-branch-distribution" class="chart"></div>
+                </div>
+            </div>
+            
+            <div class="analytics-card">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h4>City Distribution</h4>
+                    </div>
+                    <div id="engineering-city-distribution" class="chart"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="analytics-stats">
+            <div class="analytics-card full-width">
+                <div class="stats-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h4>Percentile Statistics by Branch</h4>
+                </div>
+                <div class="stats-table-container">
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Branch</th>
+                                <th>Average Percentile</th>
+                                <th>Minimum Percentile</th>
+                                <th>Maximum Percentile</th>
+                                
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.branch_stats.map(stat => `
+                                <tr>
+                                    <td class="branch-name">${stat.Course}</td>
+                                    <td class="stat-value">${stat.mean ? stat.mean.toFixed(2) : 'N/A'}</td>
+                                    <td class="stat-value min">${stat.min ? stat.min.toFixed(2) : 'N/A'}</td>
+                                    <td class="stat-value max">${stat.max ? stat.max.toFixed(2) : 'N/A'}</td>
+                                   
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Render charts
+    Plotly.newPlot('engineering-branch-distribution', branchDistributionChart.data, branchDistributionChart.layout, {responsive: true});
+    Plotly.newPlot('engineering-city-distribution', cityDistributionChart.data, cityDistributionChart.layout, {responsive: true});
+}
+
+function loadPharmacyAnalytics() {
+    const capRound = document.getElementById('pharmacy-cap-round').value;
+    const resultsContainer = document.getElementById('pharmacy-analytics-results');
+    
+    resultsContainer.innerHTML = `
+        <div class="loading-state">
+            <div class="spinner-container">
+                <div class="spinner"></div>
+            </div>
+            <p>Loading pharmacy analytics...</p>
+        </div>
+    `;
+
+    fetch('/api/analytics/pharmacy', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ cap_round: capRound })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayPharmacyAnalytics(data);
+        } else {
+            showAnalyticsError('pharmacy-analytics-results', `Error loading analytics: ${data.error}`);
+        }
+    })
+    .catch(error => {
+        showAnalyticsError('pharmacy-analytics-results', `Network error: ${error.message}`);
+    });
+}
+
+function displayPharmacyAnalytics(data) {
+    const resultsContainer = document.getElementById('pharmacy-analytics-results');
+    
+    // Create charts
+    const courseDistributionChart = createPieChart(
+        data.course_distribution, 
+        'Course Distribution', 
+        'pharmacy-course-distribution',
+        'pharmacy'
+    );
+    
+    const cityDistributionChart = createBarChart(
+        data.city_distribution, 
+        'City-wise College Distribution', 
+        'pharmacy-city-distribution',
+        'pharmacy'
+    );
+
+    resultsContainer.innerHTML = `
+        <div class="analytics-grid">
+            <div class="analytics-card">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <i class="fas fa-graduation-cap"></i>
+                        <h4>Course Distribution</h4>
+                    </div>
+                    <div id="pharmacy-course-distribution" class="chart"></div>
+                </div>
+            </div>
+            
+            <div class="analytics-card">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h4>City Distribution</h4>
+                    </div>
+                    <div id="pharmacy-city-distribution" class="chart"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="analytics-stats">
+            <div class="analytics-card full-width">
+                <div class="stats-header">
+                    <i class="fas fa-chart-scatter"></i>
+                    <h4>Rank vs Percentile Analysis</h4>
+                </div>
+                <div id="pharmacy-rank-percentile-chart" class="scatter-chart"></div>
+            </div>
+        </div>
+    `;
+
+    // Render charts
+    Plotly.newPlot('pharmacy-course-distribution', courseDistributionChart.data, courseDistributionChart.layout, {responsive: true});
+    Plotly.newPlot('pharmacy-city-distribution', cityDistributionChart.data, cityDistributionChart.layout, {responsive: true});
+    
+    // Create scatter plot for rank vs percentile
+    if (data.rank_percentile_data && data.rank_percentile_data.length > 0) {
+        const scatterData = [{
+            x: data.rank_percentile_data.map(d => d.Rank),
+            y: data.rank_percentile_data.map(d => d.Percentile),
+            mode: 'markers',
+            type: 'scatter',
+            text: data.rank_percentile_data.map(d => `${d.Institute} - ${d.Course}`),
+            marker: {
+                size: 8,
+                opacity: 0.7,
+                color: 'var(--accent-color)',
+                line: {
+                    color: 'white',
+                    width: 1
+                }
+            }
+        }];
+        
+        const scatterLayout = {
+            title: '',
+            xaxis: { 
+                title: 'Rank',
+                gridcolor: 'rgba(255,255,255,0.1)',
+                zerolinecolor: 'rgba(255,255,255,0.3)'
+            },
+            yaxis: { 
+                title: 'Percentile',
+                gridcolor: 'rgba(255,255,255,0.1)',
+                zerolinecolor: 'rgba(255,255,255,0.3)'
+            },
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            font: {
+                color: 'var(--text-primary)'
+            },
+            margin: { l: 60, r: 40, t: 40, b: 60 }
+        };
+        
+        Plotly.newPlot('pharmacy-rank-percentile-chart', scatterData, scatterLayout, {responsive: true});
+    }
+}
+
+function showAnalyticsError(containerId, message) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = `
+        <div class="error-state">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h4>Error Loading Analytics</h4>
+            <p>${message}</p>
+            <button class="btn-retry" onclick="load${containerId.includes('engineering') ? 'Engineering' : 'Pharmacy'}Analytics()">
+                <i class="fas fa-redo"></i>
+                Try Again
+            </button>
+        </div>
+    `;
+}
+
+// Chart creation helper functions
+function createPieChart(data, title, containerId, type) {
+    const colors = type === 'engineering' ? [
+        'var(--primary-color)', 'var(--accent-color)', 'var(--success-color)', 
+        'var(--warning-color)', 'var(--info-color)', '#9C27B0', '#795548'
+    ] : [
+        'var(--accent-color)', 'var(--primary-color)', 'var(--warning-color)',
+        'var(--success-color)', 'var(--info-color)', '#E91E63', '#00BCD4'
+    ];
+
+    return {
+        data: [{
+            values: data.map(item => item.Count),
+            labels: data.map(item => item[Object.keys(item)[0]]),
+            type: 'pie',
+            hole: 0.5,
+            textinfo: 'percent',
+            textposition: 'inside',
+            insidetextorientation: 'radial',
+            hoverinfo: 'label+percent+value',
+            showlegend: true,
+            marker: {
+                colors: colors
+            },
+            textfont: {
+                color: 'var(--text-primary)'
+            }
+        }],
+        layout: {
+            title: {
+                text: title,
+                font: {
+                    color: 'var(--text-primary)',
+                    size: 16
+                }
+            },
+            legend: {
+                orientation: 'v',
+                x: 1.05,
+                y: 0.5,
+                font: { 
+                    color: 'var(--text-primary)',
+                    size: 10
+                },
+                bgcolor: 'rgba(0,0,0,0)'
+            },
+            margin: { l: 20, r: 120, t: 50, b: 20 },
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            font: {
+                color: 'var(--text-primary)'
+            }
+        }
+    };
+}
+
+function createBarChart(data, title, containerId, type) {
+    const color = type === 'engineering' ? 'var(--primary-color)' : 'var(--accent-color)';
+
+    return {
+        data: [{
+            x: data.map(item => item[Object.keys(item)[0]]),
+            y: data.map(item => item.Count),
+            type: 'bar',
+            marker: {
+                color: color,
+                line: {
+                    color: 'white',
+                    width: 1
+                }
+            }
+        }],
+        layout: {
+            title: {
+                text: title,
+                font: {
+                    color: 'var(--text-primary)',
+                    size: 16
+                }
+            },
+            xaxis: { 
+                title: '',
+                tickangle: -45,
+                gridcolor: 'rgba(255,255,255,0.1)',
+                tickfont: {
+                    color: 'var(--text-primary)'
+                }
+            },
+            yaxis: { 
+                title: 'Number of Colleges',
+                gridcolor: 'rgba(255,255,255,0.1)',
+                tickfont: {
+                    color: 'var(--text-primary)'
+                }
+            },
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            font: {
+                color: 'var(--text-primary)'
+            },
+            margin: { l: 60, r: 40, t: 50, b: 100 }
+        }
+    };
+}
+</script>
+{% endblock %}

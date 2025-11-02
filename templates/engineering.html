@@ -1,0 +1,801 @@
+{% extends "base.html" %}
+
+{% block title %}Engineering Predictor{% endblock %}
+
+{% block content %}
+<div class="predictor-container">
+    <div class="predictor-card">
+        <div class="predictor-header">
+            <div class="header-icon">
+                <i class="fas fa-microchip"></i>
+            </div>
+            <div class="header-content">
+                <h1 class="predictor-title">Engineering College Predictor</h1>
+                <p class="predictor-subtitle">Find your ideal engineering college based on MHT-CET or JEE scores</p>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-header">
+                <i class="fas fa-info-circle"></i>
+                <h5>How to use this predictor</h5>
+            </div>
+            <div class="info-steps">
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <span>Select the CAP round you're interested in</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <span>Enter your percentile/score</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <span>Choose your desired engineering branch</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">4</div>
+                    <span>Select your exam type (MHT-CET or AI)</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">5</div>
+                    <span>Click "Find Colleges" to see your results</span>
+                </div>
+            </div>
+        </div>
+
+        <form class="predictor-form" data-endpoint="/api/engineering_predict" data-type="engineering">
+            <div class="form-grid">
+                <div class="form-column">
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-filter"></i>
+                            <h5>Filter Criteria</h5>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-layer-group"></i>
+                                CAP Round
+                            </label>
+                            <select class="form-select custom-select" name="cap_round" data-type="engineering" required>
+                                <option value="CAP 1">CAP Round 1</option>
+                                <option value="CAP 2">CAP Round 2</option>
+                                <option value="CAP 3">CAP Round 3</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-chart-line"></i>
+                                Your Percentile
+                            </label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-percentage"></i>
+                                <input type="number" class="form-control custom-input" name="percentile" 
+                                       min="0" max="100" step="0.1" placeholder="Enter your percentile" required>
+                            </div>
+                            <small class="form-text">Enter your MHT-CET or AI(0-100)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-code-branch"></i>
+                                Desired Branch
+                            </label>
+                            <select class="form-select custom-select branch-select" name="branch" id="engineering-branch" required>
+                                <option value="">Loading branches...</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-column">
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-sliders-h"></i>
+                            <h5>Additional Filters</h5>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-file-alt"></i>
+                                Exam Type
+                            </label>
+                            <div class="radio-group">
+                                <label class="radio-option">
+                                    <input class="form-check-input" type="radio" name="exam" 
+                                           value="MHT CET" id="mhtcet" checked>
+                                    <div class="radio-custom">
+                                        <i class="fas fa-university"></i>
+                                        <span>MHT-CET</span>
+                                    </div>
+                                </label>
+                                <label class="radio-option">
+                                    <input class="form-check-input" type="radio" name="exam" 
+                                           value="JEE" id="jee">
+                                    <div class="radio-custom">
+                                        <i class="fas fa-trophy"></i>
+                                        <span>AI</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user-tag"></i>
+                                Seat Type (Optional)
+                            </label>
+                            <select class="form-select custom-select" name="seat_type" id="engineering-seat-type">
+                                <option value="">All Seat Types</option>
+                                <option value="OPEN">OPEN</option>
+                                <option value="OBC">OBC</option>
+                                <option value="SC">SC</option>
+                                <option value="ST">ST</option>
+                                <option value="EWS">EWS</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-predict">
+                    <i class="fas fa-search"></i>
+                    <span>Find Colleges</span>
+                    <div class="btn-hover-effect"></div>
+                </button>
+            </div>
+        </form>
+
+        <div id="engineering-results" class="results-section">
+            <div class="results-header d-none" id="results-header">
+                <div class="results-info">
+                    <i class="fas fa-university"></i>
+                    <div>
+                        <h4>College Results</h4>
+                        <span id="results-count">0 colleges found</span>
+                    </div>
+                </div>
+                <div class="results-controls">
+                    <div class="filter-control">
+                        <label for="city-filter">Filter by City:</label>
+                        <select id="city-filter" class="form-select custom-select">
+                            <option value="">All Cities</option>
+                        </select>
+                    </div>
+                    <div class="filter-control">
+                        <label for="sort-order">Sort by:</label>
+                        <select id="sort-order" class="form-select custom-select">
+                            <option value="rank-high">Rank (High to Low)</option>
+                            <option value="rank-low">Rank (Low to High)</option>
+                            <option value="name">College Name</option>
+                            <option value="city">City</option>
+                        </select>
+                    </div>
+                    <button id="apply-filters" class="btn-apply">
+                        <i class="fas fa-filter"></i>
+                        Apply Filters
+                    </button>
+                    <div class="download-buttons">
+                        <button id="download-csv" class="btn-download">
+                            <i class="fas fa-file-csv"></i>
+                            CSV
+                        </button>
+                        <button id="download-pdf" class="btn-download">
+                            <i class="fas fa-file-pdf"></i>
+                            PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="results-table" class="results-table"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script>
+// Global variables to store results
+let currentResults = [];
+let filteredResults = [];
+let availableCities = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Load initial data for CAP 1
+    loadEngineeringData('CAP 1');
+    
+    // Add event listener for CAP round change
+    document.querySelector('select[name="cap_round"]').addEventListener('change', function() {
+        loadEngineeringData(this.value);
+    });
+
+    // Download CSV functionality
+    document.getElementById('download-csv').addEventListener('click', function() {
+        downloadCSV();
+    });
+
+    // Download PDF functionality
+    document.getElementById('download-pdf').addEventListener('click', function() {
+        downloadPDF();
+    });
+
+    // Apply filters functionality
+    document.getElementById('apply-filters').addEventListener('click', function() {
+        applyFilters();
+    });
+
+    // Form submission handler
+    document.querySelector('.predictor-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        handleFormSubmission(e.target);
+    });
+});
+
+function loadEngineeringData(capRound) {
+    // Show loading state
+    const branchSelect = document.getElementById('engineering-branch');
+    branchSelect.innerHTML = '<option value="">Loading branches...</option>';
+    
+    fetch('/api/engineering_data', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ cap_round: capRound })
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data && data.success) {
+            updateEngineeringFormOptions(data);
+        } else {
+            const errorMessage = data && data.error ? data.error : 'Unknown error occurred';
+            showAlert('Error loading data: ' + errorMessage, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error loading engineering data:', error);
+        showAlert('Network error: ' + error.message, 'danger');
+    });
+}
+
+function updateEngineeringFormOptions(data) {
+    // Safely update branch options
+    const branchSelect = document.getElementById('engineering-branch');
+    if (data.branches && Array.isArray(data.branches)) {
+        branchSelect.innerHTML = '<option value="">Select a branch</option>' +
+            data.branches.map(branch => {
+                const branchClass = getBranchColorClass(branch);
+                return `<option value="${branch}" class="${branchClass}">${branch}</option>`;
+            }).join('');
+    } else {
+        branchSelect.innerHTML = '<option value="">No branches available</option>';
+    }
+}
+
+function getBranchColorClass(branch) {
+    if (!branch) return 'branch-default';
+    
+    const colorMap = {
+        'Artificial Intelligence': 'branch-ai',
+        'Data Science': 'branch-ds',
+        'Machine Learning': 'branch-ml',
+        'Computer Science': 'branch-cs',
+        'Computer Engineering': 'branch-ce',
+        'Information Technology': 'branch-it',
+        'Electronics': 'branch-ec',
+        'Electrical': 'branch-ee',
+        'Mechanical': 'branch-me',
+        'Civil': 'branch-ce',
+        'Chemical': 'branch-ch',
+        'Biomedical': 'branch-bm',
+        'Biotechnology': 'branch-bt',
+        'Automation': 'branch-au',
+        'Robotics': 'branch-ro',
+        'Automobile': 'branch-am'
+    };
+
+    for (const [key, value] of Object.entries(colorMap)) {
+        if (branch.includes(key)) {
+            return value;
+        }
+    }
+    
+    return 'branch-default';
+}
+
+function handleFormSubmission(form) {
+    const submitBtn = form.querySelector('.btn-predict');
+    const originalText = submitBtn.innerHTML;
+    
+    // Show loading state
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Searching...</span>';
+    submitBtn.disabled = true;
+    
+    const endpoint = form.getAttribute('data-endpoint');
+    const formData = new FormData(form);
+    
+    const data = Object.fromEntries(formData.entries());
+
+    fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data && data.success && data.results && Array.isArray(data.results)) {
+            if (data.results.length > 0) {
+                // Add rank to each result based on cutoff (higher is better)
+                currentResults = data.results.map((result, index) => ({
+                    ...result,
+                    rank: index + 1
+                }));
+                filteredResults = [...currentResults];
+                updateCityFilter(currentResults);
+                applyFilters(); // Apply default sorting
+                document.getElementById('results-header').classList.remove('d-none');
+                updateResultsCount();
+                showAlert(`Found ${data.results.length} colleges matching your criteria.`, 'success');
+            } else {
+                showNoResults();
+                showAlert('No colleges found matching your criteria. Try adjusting your filters.', 'warning');
+            }
+        } else {
+            showNoResults();
+            const errorMsg = data && data.error ? data.error : 'Invalid response format from server';
+            showAlert('Error: ' + errorMsg, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Form submission error:', error);
+        showNoResults();
+        showAlert('Error fetching results: ' + error.message, 'danger');
+    })
+    .finally(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    });
+}
+
+function updateCityFilter(results) {
+    const cityFilter = document.getElementById('city-filter');
+    
+    // Extract unique cities from results
+    const cities = [...new Set(results.map(result => result.city).filter(city => city))].sort();
+    availableCities = cities;
+    
+    // Update city filter options
+    cityFilter.innerHTML = '<option value="">All Cities</option>' +
+        cities.map(city => `<option value="${city}">${city}</option>`).join('');
+}
+
+function applyFilters() {
+    const selectedCity = document.getElementById('city-filter').value;
+    const sortOrder = document.getElementById('sort-order').value;
+    
+    // Filter by city
+    if (selectedCity) {
+        filteredResults = currentResults.filter(result => result.city === selectedCity);
+    } else {
+        filteredResults = [...currentResults];
+    }
+    
+    // Sort results
+    filteredResults = sortResults(filteredResults, sortOrder);
+    
+    renderResultsTable(filteredResults);
+    updateResultsCount();
+}
+
+function sortResults(results, sortOrder) {
+    const sortedResults = [...results];
+    
+    switch (sortOrder) {
+        case 'rank-high':
+            // Higher cutoff means better rank (descending)
+            return sortedResults.sort((a, b) => (b.cutoff || 0) - (a.cutoff || 0));
+            
+        case 'rank-low':
+            // Lower cutoff means worse rank (ascending)
+            return sortedResults.sort((a, b) => (a.cutoff || 0) - (b.cutoff || 0));
+            
+        case 'name':
+            return sortedResults.sort((a, b) => (a.college_name || '').localeCompare(b.college_name || ''));
+            
+        case 'city':
+            return sortedResults.sort((a, b) => (a.city || '').localeCompare(b.city || ''));
+            
+        default:
+            return sortedResults;
+    }
+}
+
+function updateResultsCount() {
+    const totalCount = currentResults.length;
+    const filteredCount = filteredResults.length;
+    
+    if (totalCount === filteredCount) {
+        document.getElementById('results-count').textContent = `${totalCount} colleges found`;
+    } else {
+        document.getElementById('results-count').textContent = `${filteredCount} of ${totalCount} colleges found`;
+    }
+}
+
+function showNoResults() {
+    document.getElementById('results-table').innerHTML = 
+        '<div class="no-results"><i class="fas fa-search"></i><h4>No matching colleges found</h4><p>Try adjusting your filters</p></div>';
+    document.getElementById('results-header').classList.add('d-none');
+    currentResults = [];
+    filteredResults = [];
+    availableCities = [];
+}
+
+function renderResultsTable(results) {
+    if (!Array.isArray(results) || results.length === 0) {
+        document.getElementById('results-table').innerHTML = 
+            '<div class="no-results"><i class="fas fa-search"></i><h4>No matching colleges found</h4><p>Try adjusting your filters</p></div>';
+        return;
+    }
+
+    let html = `
+        <div class="table-container">
+            <table class="results-data-table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-trophy"></i> Rank</th>
+                        <th><i class="fas fa-university"></i> College Name</th>
+                        <th><i class="fas fa-map-marker-alt"></i> City</th>
+                        <th><i class="fas fa-code-branch"></i> Branch</th>
+                        <th><i class="fas fa-file-alt"></i> Exam</th>
+                        <th><i class="fas fa-layer-group"></i> CAP Round</th>
+                        <th><i class="fas fa-chart-line"></i> Cutoff</th>
+                        <th><i class="fas fa-user-tag"></i> Seat Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+    results.forEach((result, index) => {
+        const collegeName = result.college_name || 'N/A';
+        const city = result.city || 'N/A';
+        const branch = result.branch || 'N/A';
+        const exam = result.exam || 'N/A';
+        const capRound = result.cap_round || 'N/A';
+        const cutoff = result.cutoff !== undefined ? result.cutoff : 'N/A';
+        const seatType = result.seat_type || '-';
+        const rank = index + 1;
+        
+        const branchClass = getBranchColorClass(branch);
+        
+        html += `
+            <tr>
+                <td class="rank-cell">
+                    <span class="rank-badge ${rank <= 3 ? 'top-rank' : ''}">${rank}</span>
+                </td>
+                <td class="college-name">${collegeName}</td>
+                <td><span class="city-badge">${city}</span></td>
+                <td><span class="branch-badge ${branchClass}">${branch}</span></td>
+                <td><span class="exam-badge">${exam}</span></td>
+                <td><span class="round-badge">${capRound}</span></td>
+                <td class="cutoff-value">${cutoff}</td>
+                <td><span class="seat-badge">${seatType}</span></td>
+            </tr>
+        `;
+    });
+
+    html += `
+                </tbody>
+            </table>
+        </div>
+    `;
+    
+    document.getElementById('results-table').innerHTML = html;
+}
+
+function downloadCSV() {
+    const resultsToDownload = filteredResults.length > 0 ? filteredResults : currentResults;
+    
+    if (!resultsToDownload || !Array.isArray(resultsToDownload) || resultsToDownload.length === 0) {
+        showAlert('No results available to download.', 'warning');
+        return;
+    }
+
+    try {
+        const headers = ['Rank', 'College Name', 'City', 'Branch', 'Exam', 'CAP Round', 'Cutoff', 'Seat Type'];
+        const csvData = [headers];
+        
+        resultsToDownload.forEach((result, index) => {
+            csvData.push([
+                index + 1,
+                result.college_name || '',
+                result.city || '',
+                result.branch || '',
+                result.exam || '',
+                result.cap_round || '',
+                result.cutoff !== undefined ? result.cutoff : '',
+                result.seat_type || ''
+            ]);
+        });
+
+        const csvContent = csvData.map(row => 
+            row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+        ).join('\n');
+        
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        
+        // Create filename with filter info
+        const cityFilter = document.getElementById('city-filter').value;
+        let filename = 'engineering_colleges_results';
+        if (cityFilter) {
+            filename += `_${cityFilter.replace(/\s+/g, '_')}`;
+        }
+        filename += '.csv';
+        
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        showAlert('CSV file downloaded successfully!', 'success');
+    } catch (error) {
+        console.error('Error downloading CSV:', error);
+        showAlert('Error downloading CSV file: ' + error.message, 'danger');
+    }
+}
+
+function downloadPDF() {
+    const resultsToDownload = filteredResults.length > 0 ? filteredResults : currentResults;
+    
+    if (!resultsToDownload || !Array.isArray(resultsToDownload) || resultsToDownload.length === 0) {
+        showAlert('No results available to download.', 'warning');
+        return;
+    }
+
+    try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        // Add title
+        doc.setFontSize(16);
+        doc.setTextColor(40, 40, 40);
+        doc.text('Engineering College Predictor Results', 14, 15);
+        
+        // Add filters info
+        doc.setFontSize(10);
+        doc.setTextColor(100, 100, 100);
+        
+        const cityFilter = document.getElementById('city-filter').value;
+        const sortOrder = document.getElementById('sort-order').value;
+        const selectedBranch = document.getElementById('engineering-branch').value;
+        const percentile = document.querySelector('input[name="percentile"]').value;
+        
+        let filterInfo = `Generated on: ${new Date().toLocaleDateString()}`;
+        if (percentile) filterInfo += ` | Percentile: ${percentile}`;
+        if (selectedBranch) filterInfo += ` | Branch: ${selectedBranch}`;
+        if (cityFilter) filterInfo += ` | City: ${cityFilter}`;
+        filterInfo += ` | Sort: ${document.getElementById('sort-order').options[document.getElementById('sort-order').selectedIndex].text}`;
+        
+        doc.text(filterInfo, 14, 25);
+        
+        // Prepare table data
+        const tableData = resultsToDownload.map((result, index) => [
+            index + 1,
+            result.college_name || 'N/A',
+            result.city || 'N/A',
+            result.branch || 'N/A',
+            result.exam || 'N/A',
+            result.cap_round || 'N/A',
+            result.cutoff !== undefined ? result.cutoff : 'N/A',
+            result.seat_type || '-'
+        ]);
+
+        // Add table
+        doc.autoTable({
+            startY: 30,
+            head: [['Rank', 'College Name', 'City', 'Branch', 'Exam', 'CAP Round', 'Cutoff', 'Seat Type']],
+            body: tableData,
+            theme: 'grid',
+            styles: { fontSize: 8, cellPadding: 2 },
+            headStyles: { fillColor: [41, 128, 185], textColor: 255 },
+            columnStyles: {
+                0: { cellWidth: 15 },
+                1: { cellWidth: 45 },
+                2: { cellWidth: 25 },
+                3: { cellWidth: 35 },
+                4: { cellWidth: 20 },
+                5: { cellWidth: 25 },
+                6: { cellWidth: 20 },
+                7: { cellWidth: 25 }
+            },
+            margin: { left: 14, right: 14 }
+        });
+
+        // Create filename
+        let filename = 'engineering_colleges_results';
+        if (cityFilter) {
+            filename += `_${cityFilter.replace(/\s+/g, '_')}`;
+        }
+        filename += '.pdf';
+
+        // Save PDF
+        doc.save(filename);
+        showAlert('PDF file downloaded successfully!', 'success');
+    } catch (error) {
+        console.error('Error downloading PDF:', error);
+        showAlert('Error downloading PDF file: ' + error.message, 'danger');
+    }
+}
+
+function showAlert(message, type) {
+    // Remove any existing alerts first
+    const existingAlerts = document.querySelectorAll('.custom-alert');
+    existingAlerts.forEach(alert => alert.remove());
+
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `custom-alert alert-${type}`;
+    alertDiv.innerHTML = `
+        <div class="alert-content">
+            <i class="fas fa-${type === 'danger' ? 'exclamation-triangle' : type === 'warning' ? 'exclamation-circle' : 'check-circle'}"></i>
+            <span>${message}</span>
+        </div>
+        <button type="button" class="alert-close" onclick="this.parentElement.remove()">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    
+    const resultsElement = document.querySelector('#engineering-results');
+    document.querySelector('.predictor-card').insertBefore(alertDiv, resultsElement);
+    
+    setTimeout(() => {
+        if (alertDiv.parentElement) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+</script>
+
+<style>
+.results-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.filter-control {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-control label {
+    margin: 0;
+    font-weight: 500;
+    color: var(--text-color);
+    white-space: nowrap;
+}
+
+.filter-control .form-select {
+    min-width: 150px;
+}
+
+.btn-apply {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-apply:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.download-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-download {
+    background: var(--success-color);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-download:hover {
+    background: var(--success-dark);
+    transform: translateY(-1px);
+}
+
+.rank-cell {
+    text-align: center;
+    font-weight: bold;
+}
+
+.rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #e9ecef;
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+.rank-badge.top-rank {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #000;
+    font-weight: bold;
+}
+
+.rank-badge.top-rank:nth-child(1) {
+    background: linear-gradient(135deg, #ffd700, #ffed4e); /* Gold */
+}
+
+.rank-badge.top-rank:nth-child(2) {
+    background: linear-gradient(135deg, #c0c0c0, #e0e0e0); /* Silver */
+}
+
+.rank-badge.top-rank:nth-child(3) {
+    background: linear-gradient(135deg, #cd7f32, #e3964a); /* Bronze */
+}
+
+@media (max-width: 768px) {
+    .results-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-control {
+        justify-content: space-between;
+    }
+    
+    .download-buttons {
+        justify-content: center;
+    }
+    .d-none {
+    display: none !important;
+}
+
+.d-flex {
+    display: flex !important;
+}
+}
+</style>
+{% endblock %}

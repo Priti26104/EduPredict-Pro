@@ -1,0 +1,23 @@
+# Ignore Python cache and environment
+__pycache__/
+*.pyc
+env/
+venv/
+
+# Ignore temporary CSV outputs
+data/output_*.csv
+results/
+logs/
+*.log
+
+# Keep input data folder safe (don’t ignore)
+!data/input_*.csv
+
+# Ignore system/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Optional: ignore large raw data dumps
+raw_data/

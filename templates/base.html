@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPredict Pro - {% block title %}{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body class="dark-theme">
+    {% if session.user_id %}
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark custom-navbar">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <div class="brand-wrapper">
+                    <i class="fas fa-graduation-cap brand-icon"></i>
+                    <span class="brand-text">EduPredict Pro</span>
+                </div>
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text user-welcome me-3">
+                    <i class="fas fa-user-circle me-2"></i>Welcome, {{ session.username }}
+                </span>
+                <a class="nav-link logout-btn" href="{{ url_for('logout') }}">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="container-fluid">
+        <div class="row">
+            <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block custom-sidebar">
+                <div class="position-sticky pt-4">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}" 
+                               href="{{ url_for('dashboard') }}">
+                                <div class="sidebar-icon">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                </div>
+                                <span class="sidebar-text">Dashboard</span>
+                                <div class="sidebar-hover-effect"></div>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link sidebar-link {% if request.endpoint == 'engineering' %}active{% endif %}" 
+                               href="{{ url_for('engineering') }}">
+                                <div class="sidebar-icon">
+                                    <i class="fas fa-microchip"></i>
+                                </div>
+                                <span class="sidebar-text">Engineering Predictor</span>
+                                <div class="sidebar-hover-effect"></div>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link sidebar-link {% if request.endpoint == 'pharmacy' %}active{% endif %}" 
+                               href="{{ url_for('pharmacy') }}">
+                                <div class="sidebar-icon">
+                                    <i class="fas fa-flask"></i>
+                                </div>
+                                <span class="sidebar-text">Pharmacy Predictor</span>
+                                <div class="sidebar-hover-effect"></div>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link sidebar-link {% if request.endpoint == 'jee' %}active{% endif %}" 
+                               href="{{ url_for('jee') }}">
+                                <div class="sidebar-icon">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <span class="sidebar-text">JEE Main Predictor</span>
+                                <div class="sidebar-hover-effect"></div>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link sidebar-link {% if request.endpoint == 'analytics' %}active{% endif %}" 
+                               href="{{ url_for('analytics') }}">
+                                <div class="sidebar-icon">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <span class="sidebar-text">College Analytics</span>
+                                <div class="sidebar-hover-effect"></div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show mt-4 custom-alert" role="alert">
+                                <div class="alert-content">
+                                    <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }} alert-icon"></i>
+                                    <span class="alert-message">{{ message }}</span>
+                                </div>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    {% else %}
+        {% block auth_content %}{% endblock %}
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
