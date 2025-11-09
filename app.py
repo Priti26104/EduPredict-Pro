@@ -6,6 +6,7 @@ import re
 import os
 import io
 from datetime import datetime
+import csv
 
 # Initialize extensions
 db = SQLAlchemy()
@@ -238,6 +239,59 @@ app = create_app()
 with app.app_context():
     db.create_all()
 
+# -------------------- College Data Functions --------------------
+def load_college_data():
+    colleges = []
+    csv_file = r'D:\edupredict_pro\data\btech.xls.csv'
+    
+    try:
+        with open(csv_file, 'r', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                # Extract branches from the row
+                branches = []
+                for key, value in row.items():
+                    # Assuming branch columns contain actual branch names
+                    if key not in ['Sr No', 'Institute Code', 'Institute Name', 'Status', 'Total Intake', 'Link', 'total Link']:
+                        if value and value.strip() and value != 'No branch data available':
+                            branches.append(value.strip())
+                
+                # If no branches found in specific columns, check if there's a 'Branches' column
+                if not branches and 'Branches' in row and row['Branches']:
+                    branches = [branch.strip() for branch in row['Branches'].split('|') if branch.strip()]
+                
+                colleges.append({
+                    'code': row['Institute Code'],
+                    'name': row['Institute Name'],
+                    'status': row['Status'],
+                    'intake': row['Total Intake'],
+                    'link': row['Link'],
+                    'branches': branches if branches else ["No branch data available"]
+                })
+    except Exception as e:
+        print(f"Error loading college data: {e}")
+        # Return sample data with branches if file reading fails
+        colleges = [
+            {
+                'code': '1002', 
+                'name': 'Government College of Engineering, Amravati', 
+                'status': 'Government, Autonomous', 
+                'intake': '390', 
+                'link': 'https://gcoea.ac.in/',
+                'branches': ['Civil Engineering', 'Computer Science and Engineering', 'Electrical Engineering', 'Electronics and Telecommunication Engg']
+            },
+            {
+                'code': '1005', 
+                'name': 'Sant Gadge Baba Amravati University,Amravati', 
+                'status': 'University Department', 
+                'intake': '60', 
+                'link': 'https://sgbau.ac.in/',
+                'branches': ['No branch data available']
+            },
+        ]
+    
+    return colleges
+
 # -------------------- Authentication Routes --------------------
 @app.route('/')
 def index():
@@ -333,6 +387,14 @@ def analytics():
     if 'user_id' not in session:
         return redirect(url_for('login'))
     return render_template('analytics.html')
+
+# -------------------- B.Tech Colleges Route --------------------
+@app.route('/btech-colleges')
+def btech_colleges():
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+    colleges = load_college_data()
+    return render_template('btech.html', colleges=colleges)
 
 # -------------------- API Routes --------------------
 @app.route('/api/engineering_data', methods=['POST'])
@@ -609,6 +671,14 @@ def api_analytics_pharmacy():
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)})
 
+# -------------------- College API Routes --------------------
+@app.route('/api/colleges')
+def get_colleges():
+    if 'user_id' not in session:
+        return jsonify({'success': False, 'error': 'Authentication required'}), 401
+    colleges = load_college_data()
+    return jsonify(colleges)
+
 # -------------------- Export Routes --------------------
 @app.route('/api/export/csv', methods=['POST'])
 def api_export_csv():
@@ -656,6 +726,14 @@ def internal_error(error):
 @app.route('/health')
 def health():
     return jsonify({'status': 'healthy', 'message': 'EduPredict Pro is running'})
+
+
+@app.route('/quiz')
+def quiz():
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+   
+    return render_template('quiz.html')
 
 if __name__ == '__main__':
     # Create data directory if it doesn't exist

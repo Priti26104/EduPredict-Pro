@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering Branch Prediction Quiz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .quiz-container {
+            max-width: 900px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .quiz-header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .quiz-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .quiz-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .quiz-content {
+            padding: 30px;
+        }
+        
+        .question-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .question-container.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            color: #4a6491;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .question-number {
+            font-size: 0.9rem;
+            color: #4a6491;
+            margin-bottom: 5px;
+        }
+        
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            line-height: 1.4;
+        }
+        
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .option {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+            border-color: #4a6491;
+        }
+        
+        .option.selected {
+            background-color: #dbeafe;
+            border-color: #3b82f6;
+        }
+        
+        .option-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #adb5bd;
+            margin-right: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .option.selected .option-circle {
+            border-color: #3b82f6;
+            background-color: #3b82f6;
+        }
+        
+        .option.selected .option-circle::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: white;
+        }
+        
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-prev {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+        
+        .btn-prev:hover {
+            background-color: #dee2e6;
+        }
+        
+        .btn-next {
+            background-color: #4a6491;
+            color: white;
+        }
+        
+        .btn-next:hover {
+            background-color: #3a5481;
+        }
+        
+        .btn-restart {
+            background-color: #4a6491;
+            color: white;
+            margin-top: 20px;
+        }
+        
+        .btn-restart:hover {
+            background-color: #3a5481;
+        }
+        
+        .results-container {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .results-container h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        .result-title {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .result-description {
+            color: #495057;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .result-skills {
+            color: #4a6491;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .result-link {
+            display: inline-block;
+            background-color: #4a6491;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .result-link:hover {
+            background-color: #3a5481;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin: 25px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4a6491, #3a5481);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .branch-icons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .branch-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 80px;
+        }
+        
+        .branch-icon i {
+            font-size: 2rem;
+            color: #4a6491;
+            margin-bottom: 5px;
+        }
+        
+        .branch-icon span {
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        
+        .top-results {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .top-result {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            width: 180px;
+            text-align: center;
+        }
+        
+        .top-result h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .top-result p {
+            color: #4a6491;
+            font-weight: 600;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 600px) {
+            .quiz-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .quiz-content {
+                padding: 20px;
+            }
+            
+            .branch-icons {
+                gap: 10px;
+            }
+            
+            .branch-icon {
+                width: 70px;
+            }
+            
+            .top-results {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .top-result {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1>Engineering Branch Prediction Quiz</h1>
+            <p>Discover which engineering field matches your interests and skills</p>
+        </div>
+        
+        <div class="quiz-content">
+            <!-- Introduction Screen -->
+            <div id="intro-container" class="question-container active">
+                <div class="question-text">
+                    <p>Welcome to the Engineering Branch Prediction Quiz!</p>
+                    <p>This quiz will help you discover which engineering field might be the best fit for you based on your interests, skills, and preferences.</p>
+                    <p>You'll be presented with 15 questions across different sections. For each question, select the option that best describes you.</p>
+                    <p>Ready to find your engineering path? Click "Start Quiz" to begin!</p>
+                </div>
+                <div class="branch-icons">
+                    <div class="branch-icon">
+                        <i class="fas fa-laptop-code"></i>
+                        <span>CSE/AI</span>
+                    </div>
+                    <div class="branch-icon">
+                        <i class="fas fa-cogs"></i>
+                        <span>Mechanical</span>
+                    </div>
+                    <div class="branch-icon">
+                        <i class="fas fa-hard-hat"></i>
+                        <span>Civil</span>
+                    </div>
+                    <div class="branch-icon">
+                        <i class="fas fa-bolt"></i>
+                        <span>Electrical</span>
+                    </div>
+                    <div class="branch-icon">
+                        <i class="fas fa-microchip"></i>
+                        <span>Electronics</span>
+                    </div>
+                    <div class="branch-icon">
+                        <i class="fas fa-flask"></i>
+                        <span>Chemical</span>
+                    </div>
+                    <div class="branch-icon">
+                        <i class="fas fa-plane"></i>
+                        <span>Aeronautical</span>
+                    </div>
+                    <div class="branch-icon">
+                        <i class="fas fa-robot"></i>
+                        <span>Robotics</span>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button id="start-btn" class="btn-next">Start Quiz</button>
+                </div>
+            </div>
+            
+            <!-- Section 1: Interests & Thinking Style -->
+            <div id="question-1" class="question-container">
+                <div class="section-title">Section 1: Interests & Thinking Style</div>
+                <div class="question-number">Question 1 of 15</div>
+                <div class="question-text">I enjoy solving logical puzzles or coding challenges.</div>
+                <div class="options-container">
+                    <div class="option" data-value="cse,ai,it,robotics">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="cse,ai,it,robotics">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <div id="question-2" class="question-container">
+                <div class="section-title">Section 1: Interests & Thinking Style</div>
+                <div class="question-number">Question 2 of 15</div>
+                <div class="question-text">I am fascinated by how machines, engines, or vehicles work.</div>
+                <div class="options-container">
+                    <div class="option" data-value="mechanical,automobile,aeronautical">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="mechanical,automobile,aeronautical">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <div id="question-3" class="question-container">
+                <div class="section-title">Section 1: Interests & Thinking Style</div>
+                <div class="question-number">Question 3 of 15</div>
+                <div class="question-text">I love designing or creating physical structures (like buildings, bridges).</div>
+                <div class="options-container">
+                    <div class="option" data-value="civil,structural">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="civil,structural">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <div id="question-4" class="question-container">
+                <div class="section-title">Section 1: Interests & Thinking Style</div>
+                <div class="question-number">Question 4 of 15</div>
+                <div class="question-text">I'm interested in how electricity powers our world and electronic devices.</div>
+                <div class="options-container">
+                    <div class="option" data-value="electrical,electronics,instrumentation">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="electrical,electronics,instrumentation">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <div id="question-5" class="question-container">
+                <div class="section-title">Section 1: Interests & Thinking Style</div>
+                <div class="question-number">Question 5 of 15</div>
+                <div class="question-text">I enjoy chemistry and understanding how materials transform through chemical processes.</div>
+                <div class="options-container">
+                    <div class="option" data-value="chemical,petrochemical,biotechnology">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="chemical,petrochemical,biotechnology">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <!-- Section 2: Skills & Abilities -->
+            <div id="question-6" class="question-container">
+                <div class="section-title">Section 2: Skills & Abilities</div>
+                <div class="question-number">Question 6 of 15</div>
+                <div class="question-text">I have strong analytical and mathematical skills.</div>
+                <div class="options-container">
+                    <div class="option" data-value="cse,ai,electrical,electronics,civil">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="cse,ai,electrical,electronics,civil">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <div id="question-7" class="question-container">
+                <div class="section-title">Section 2: Skills & Abilities</div>
+                <div class="question-number">Question 7 of 15</div>
+                <div class="question-text">I'm good at visualizing 3D objects and spatial relationships.</div>
+                <div class="options-container">
+                    <div class="option" data-value="mechanical,civil,aeronautical,automobile">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="mechanical,civil,aeronautical,automobile">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <div id="question-8" class="question-container">
+                <div class="section-title">Section 2: Skills & Abilities</div>
+                <div class="question-number">Question 8 of 15</div>
+                <div class="question-text">I have good problem-solving skills and enjoy troubleshooting technical issues.</div>
+                <div class="options-container">
+                    <div class="option" data-value="electronics,electrical,instrumentation,robotics">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="electronics,electrical,instrumentation,robotics">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <div id="question-9" class="question-container">
+                <div class="section-title">Section 2: Skills & Abilities</div>
+                <div class="question-number">Question 9 of 15</div>
+                <div class="question-text">I have strong programming or coding abilities.</div>
+                <div class="options-container">
+                    <div class="option" data-value="cse,ai,it,robotics">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="cse,ai,it,robotics">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <div id="question-10" class="question-container">
+                <div class="section-title">Section 2: Skills & Abilities</div>
+                <div class="question-number">Question 10 of 15</div>
+                <div class="question-text">I have good manual dexterity and enjoy working with my hands.</div>
+                <div class="options-container">
+                    <div class="option" data-value="mechanical,automobile,production,mining">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="mechanical,automobile,production,mining">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <!-- Section 3: Career Preferences -->
+            <div id="question-11" class="question-container">
+                <div class="section-title">Section 3: Career Preferences</div>
+                <div class="question-number">Question 11 of 15</div>
+                <div class="question-text">I prefer working in an office environment with computers.</div>
+                <div class="options-container">
+                    <div class="option" data-value="cse,ai,it,electronics">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="cse,ai,it,electronics">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="civil,mechanical,mining,agricultural">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="civil,mechanical,mining,agricultural">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <div id="question-12" class="question-container">
+                <div class="section-title">Section 3: Career Preferences</div>
+                <div class="question-number">Question 12 of 15</div>
+                <div class="question-text">I'm interested in working with cutting-edge technology like AI, robotics, or automation.</div>
+                <div class="options-container">
+                    <div class="option" data-value="ai,robotics,automation,mechatronics">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="ai,robotics,automation,mechatronics">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <div id="question-13" class="question-container">
+                <div class="section-title">Section 3: Career Preferences</div>
+                <div class="question-number">Question 13 of 15</div>
+                <div class="question-text">I want to work on large-scale infrastructure projects.</div>
+                <div class="options-container">
+                    <div class="option" data-value="civil,structural,environmental">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="civil,structural,environmental">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <div id="question-14" class="question-container">
+                <div class="section-title">Section 3: Career Preferences</div>
+                <div class="question-number">Question 14 of 15</div>
+                <div class="question-text">I'm interested in the healthcare or medical technology field.</div>
+                <div class="options-container">
+                    <div class="option" data-value="biomedical,biotechnology,pharmaceutical">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="biomedical,biotechnology,pharmaceutical">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Next</button>
+                </div>
+            </div>
+            
+            <div id="question-15" class="question-container">
+                <div class="section-title">Section 3: Career Preferences</div>
+                <div class="question-number">Question 15 of 15</div>
+                <div class="question-text">I prefer working outdoors or in industrial settings rather than offices.</div>
+                <div class="options-container">
+                    <div class="option" data-value="civil,mining,petrochemical,agricultural">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Agree</div>
+                    </div>
+                    <div class="option" data-value="civil,mining,petrochemical,agricultural">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Agree</div>
+                    </div>
+                    <div class="option" data-value="">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Neutral</div>
+                    </div>
+                    <div class="option" data-value="cse,ai,it,electronics">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Disagree</div>
+                    </div>
+                    <div class="option" data-value="cse,ai,it,electronics">
+                        <div class="option-circle"></div>
+                        <div class="option-text">Strongly Disagree</div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn-prev">Previous</button>
+                    <button class="btn-next">Submit</button>
+                </div>
+            </div>
+            
+            <!-- Results Screen -->
+            <div id="results-container" class="results-container">
+                <h2>Your Engineering Match</h2>
+                <div class="progress-bar">
+                    <div class="progress" id="result-progress"></div>
+                </div>
+                <div id="result-content">
+                    <!-- Result will be dynamically inserted here -->
+                </div>
+                <div id="top-results" class="top-results">
+                    <!-- Top results will be inserted here -->
+                </div>
+                <button id="restart-btn" class="btn-restart">Take Quiz Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Quiz state
+            const state = {
+                currentQuestion: 0,
+                scores: {
+                    cse: 0,
+                    ai: 0,
+                    it: 0,
+                    mechanical: 0,
+                    automobile: 0,
+                    civil: 0,
+                    structural: 0,
+                    environmental: 0,
+                    electrical: 0,
+                    electronics: 0,
+                    instrumentation: 0,
+                    chemical: 0,
+                    petrochemical: 0,
+                    biotechnology: 0,
+                    biomedical: 0,
+                    pharmaceutical: 0,
+                    aeronautical: 0,
+                    agricultural: 0,
+                    robotics: 0,
+                    automation: 0,
+                    mechatronics: 0,
+                    mining: 0,
+                    production: 0,
+                    metallurgy: 0
+                },
+                questions: [
+                    'question-1',
+                    'question-2',
+                    'question-3',
+                    'question-4',
+                    'question-5',
+                    'question-6',
+                    'question-7',
+                    'question-8',
+                    'question-9',
+                    'question-10',
+                    'question-11',
+                    'question-12',
+                    'question-13',
+                    'question-14',
+                    'question-15'
+                ]
+            };
+            
+            // Engineering field descriptions
+            const engineeringFields = {
+                cse: {
+                    title: "Computer Science & Engineering",
+                    description: "Computer Science engineers design, develop, and test software and hardware for computers. They work on everything from operating systems to mobile apps, and from database systems to computer networks.",
+                    skills: "Programming, algorithms, data structures, problem-solving, mathematics",
+                    link: "https://en.wikipedia.org/wiki/Computer_engineering"
+                },
+                ai: {
+                    title: "Artificial Intelligence",
+                    description: "AI engineers develop intelligent systems and algorithms that can learn, reason, and solve problems. They work on machine learning, natural language processing, robotics, and data analysis.",
+                    skills: "Machine learning, algorithms, data analysis, programming, mathematics",
+                    link: "https://en.wikipedia.org/wiki/Artificial_intelligence"
+                },
+                it: {
+                    title: "Information Technology",
+                    description: "IT engineers focus on the implementation and management of computer systems, networks, and databases. They ensure that technology infrastructure meets organizational needs.",
+                    skills: "Networking, database management, cybersecurity, system administration",
+                    link: "https://en.wikipedia.org/wiki/Information_technology"
+                },
+                mechanical: {
+                    title: "Mechanical Engineering",
+                    description: "Mechanical engineers design, develop, build, and test mechanical and thermal devices, including tools, engines, and machines. They work on everything from small components to large systems.",
+                    skills: "Problem-solving, mathematics, physics, design, manufacturing",
+                    link: "https://en.wikipedia.org/wiki/Mechanical_engineering"
+                },
+                automobile: {
+                    title: "Automobile Engineering",
+                    description: "Automobile engineers design, develop, and manufacture vehicles and their components. They work on improving vehicle performance, safety, and efficiency.",
+                    skills: "Mechanical design, thermodynamics, materials science, automotive systems",
+                    link: "https://en.wikipedia.org/wiki/Automotive_engineering"
+                },
+                civil: {
+                    title: "Civil Engineering",
+                    description: "Civil engineers design, build, and maintain infrastructure projects and systems in the public and private sector. This includes roads, buildings, airports, tunnels, dams, and bridges.",
+                    skills: "Project management, problem-solving, mathematics, design, communication",
+                    link: "https://en.wikipedia.org/wiki/Civil_engineering"
+                },
+                structural: {
+                    title: "Structural Engineering",
+                    description: "Structural engineers analyze, design, plan, and research structural components and structural systems to achieve design goals.",
+                    skills: "Structural analysis, mathematics, physics, design, materials science",
+                    link: "https://en.wikipedia.org/wiki/Structural_engineering"
+                },
+                environmental: {
+                    title: "Environmental Engineering",
+                    description: "Environmental engineers use engineering principles to develop solutions to environmental problems, including water and air pollution control, recycling, waste disposal, and public health issues.",
+                    skills: "Environmental science, chemistry, biology, problem-solving, design",
+                    link: "https://en.wikipedia.org/wiki/Environmental_engineering"
+                },
+                electrical: {
+                    title: "Electrical Engineering",
+                    description: "Electrical engineers design, develop, test, and supervise the manufacturing of electrical equipment. This includes everything from electric motors to navigation systems.",
+                    skills: "Circuit design, mathematics, programming, analytical thinking, attention to detail",
+                    link: "https://en.wikipedia.org/wiki/Electrical_engineering"
+                },
+                electronics: {
+                    title: "Electronics & Telecommunication Engineering",
+                    description: "Electronics engineers work with electronic circuits, devices, and systems. Telecommunication engineers focus on transmitting information across channels like coaxial cable, optical fibers, or free space.",
+                    skills: "Circuit design, signal processing, communication systems, programming",
+                    link: "https://en.wikipedia.org/wiki/Electronic_engineering"
+                },
+                instrumentation: {
+                    title: "Instrumentation Engineering",
+                    description: "Instrumentation engineers design and develop devices used to monitor and control machinery, processes, and systems in various industries.",
+                    skills: "Control systems, electronics, measurement techniques, programming",
+                    link: "https://en.wikipedia.org/wiki/Control_engineering"
+                },
+                chemical: {
+                    title: "Chemical Engineering",
+                    description: "Chemical engineers apply principles of chemistry, physics, and engineering to design and operate processes for the production of chemicals, fuels, drugs, food, and many other products.",
+                    skills: "Chemistry, process design, mathematics, problem-solving, safety",
+                    link: "https://en.wikipedia.org/wiki/Chemical_engineering"
+                },
+                petrochemical: {
+                    title: "Petrochemical Engineering",
+                    description: "Petrochemical engineers work on the extraction and processing of petroleum and natural gas, and the production of petrochemicals.",
+                    skills: "Chemistry, process engineering, thermodynamics, materials science",
+                    link: "https://en.wikipedia.org/wiki/Petroleum_engineering"
+                },
+                biotechnology: {
+                    title: "Biotechnology Engineering",
+                    description: "Biotechnology engineers apply engineering principles to biological systems, working in areas like pharmaceuticals, agriculture, and environmental protection.",
+                    skills: "Biology, chemistry, process engineering, laboratory techniques",
+                    link: "https://en.wikipedia.org/wiki/Biological_engineering"
+                },
+                biomedical: {
+                    title: "Biomedical Engineering",
+                    description: "Biomedical engineers combine engineering principles with medical sciences to design and create equipment, devices, computer systems, and software used in healthcare.",
+                    skills: "Biology, medicine, electronics, programming, problem-solving",
+                    link: "https://en.wikipedia.org/wiki/Biomedical_engineering"
+                },
+                pharmaceutical: {
+                    title: "Pharmaceutical Engineering",
+                    description: "Pharmaceutical engineers design and develop processes for the production of pharmaceuticals, ensuring quality, safety, and efficiency.",
+                    skills: "Chemistry, biology, process engineering, quality control",
+                    link: "https://en.wikipedia.org/wiki/Pharmaceutical_engineering"
+                },
+                aeronautical: {
+                    title: "Aeronautical Engineering",
+                    description: "Aeronautical engineers design, develop, and test aircraft, spacecraft, and missiles, as well as supervise the manufacture of these products.",
+                    skills: "Aerodynamics, materials science, structural analysis, propulsion",
+                    link: "https://en.wikipedia.org/wiki/Aerospace_engineering"
+                },
+                agricultural: {
+                    title: "Agricultural Engineering",
+                    description: "Agricultural engineers apply engineering technology and science to agricultural production and processing, and to the management of natural resources.",
+                    skills: "Biology, environmental science, machinery design, problem-solving",
+                    link: "https://en.wikipedia.org/wiki/Agricultural_engineering"
+                },
+                robotics: {
+                    title: "Robotics Engineering",
+                    description: "Robotics engineers design, build, and program robots and robotic systems for various applications in manufacturing, healthcare, and other industries.",
+                    skills: "Programming, electronics, mechanics, control systems, AI",
+                    link: "https://en.wikipedia.org/wiki/Robotics"
+                },
+                automation: {
+                    title: "Automation Engineering",
+                    description: "Automation engineers design and implement systems that automate industrial processes, increasing efficiency and reducing human intervention.",
+                    skills: "Control systems, programming, electronics, process engineering",
+                    link: "https://en.wikipedia.org/wiki/Automation"
+                },
+                mechatronics: {
+                    title: "Mechatronics Engineering",
+                    description: "Mechatronics engineers combine mechanics, electronics, and computing to develop simpler, more economical and reliable systems.",
+                    skills: "Mechanics, electronics, programming, control systems, robotics",
+                    link: "https://en.wikipedia.org/wiki/Mechatronics"
+                },
+                mining: {
+                    title: "Mining Engineering",
+                    description: "Mining engineers plan, design, and operate mines safely and efficiently, extracting minerals and ores from the earth.",
+                    skills: "Geology, mechanics, environmental science, safety management",
+                    link: "https://en.wikipedia.org/wiki/Mining_engineering"
+                },
+                production: {
+                    title: "Production Engineering",
+                    description: "Production engineers plan and design manufacturing processes and ensure the efficient production of goods in factories.",
+                    skills: "Manufacturing processes, quality control, operations management",
+                    link: "https://en.wikipedia.org/wiki/Production_engineering"
+                },
+                metallurgy: {
+                    title: "Metallurgy Engineering",
+                    description: "Metallurgy engineers study the properties of metals and develop processes for extracting metals from ores and shaping them into useful products.",
+                    skills: "Materials science, chemistry, process engineering, testing",
+                    link: "https://en.wikipedia.org/wiki/Metallurgy"
+                }
+            };
+            
+            // DOM elements
+            const startBtn = document.getElementById('start-btn');
+            const prevBtns = document.querySelectorAll('.btn-prev');
+            const nextBtns = document.querySelectorAll('.btn-next');
+            const options = document.querySelectorAll('.option');
+            const restartBtn = document.getElementById('restart-btn');
+            const introContainer = document.getElementById('intro-container');
+            const resultsContainer = document.getElementById('results-container');
+            const resultContent = document.getElementById('result-content');
+            const topResultsContainer = document.getElementById('top-results');
+            const resultProgress = document.getElementById('result-progress');
+            
+            // Event listeners
+            startBtn.addEventListener('click', startQuiz);
+            restartBtn.addEventListener('click', restartQuiz);
+            
+            prevBtns.forEach(btn => {
+                btn.addEventListener('click', showPreviousQuestion);
+            });
+            
+            nextBtns.forEach(btn => {
+                btn.addEventListener('click', showNextQuestion);
+            });
+            
+            options.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selected class from all options in this question
+                    const parentContainer = this.closest('.question-container');
+                    const allOptions = parentContainer.querySelectorAll('.option');
+                    allOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                });
+            });
+            
+            // Functions
+            function startQuiz() {
+                state.currentQuestion = 0;
+                showQuestion(state.currentQuestion);
+            }
+            
+            function showQuestion(index) {
+                // Hide all questions
+                document.querySelectorAll('.question-container').forEach(container => {
+                    container.classList.remove('active');
+                });
+                
+                // Show the requested question
+                document.getElementById(state.questions[index]).classList.add('active');
+                
+                // Update progress bar
+                updateProgressBar();
+            }
+            
+            function showNextQuestion() {
+                const currentContainer = document.getElementById(state.questions[state.currentQuestion]);
+                const selectedOption = currentContainer.querySelector('.option.selected');
+                
+                if (selectedOption) {
+                    // Add to scores based on selected option
+                    const fields = selectedOption.getAttribute('data-value').split(',');
+                    const weight = getWeight(selectedOption);
+                    
+                    fields.forEach(field => {
+                        if (field && state.scores.hasOwnProperty(field)) {
+                            state.scores[field] += weight;
+                        }
+                    });
+                    
+                    // Move to next question or show results
+                    if (state.currentQuestion < state.questions.length - 1) {
+                        state.currentQuestion++;
+                        showQuestion(state.currentQuestion);
+                    } else {
+                        showResults();
+                    }
+                } else {
+                    alert('Please select an option before proceeding.');
+                }
+            }
+            
+            function getWeight(option) {
+                const text = option.querySelector('.option-text').textContent.trim();
+                switch(text) {
+                    case 'Strongly Agree': return 2;
+                    case 'Agree': return 1;
+                    case 'Neutral': return 0;
+                    case 'Disagree': return -1;
+                    case 'Strongly Disagree': return -2;
+                    default: return 0;
+                }
+            }
+            
+            function showPreviousQuestion() {
+                if (state.currentQuestion > 0) {
+                    state.currentQuestion--;
+                    showQuestion(state.currentQuestion);
+                }
+            }
+            
+            function showResults() {
+                // Hide all questions
+                document.querySelectorAll('.question-container').forEach(container => {
+                    container.classList.remove('active');
+                });
+                
+                // Calculate the dominant engineering field
+                let maxScore = -Infinity;
+                let dominantField = '';
+                
+                for (const field in state.scores) {
+                    if (state.scores[field] > maxScore) {
+                        maxScore = state.scores[field];
+                        dominantField = field;
+                    }
+                }
+                
+                // Show results
+                resultsContainer.style.display = 'block';
+                const fieldInfo = engineeringFields[dominantField];
+                
+                if (fieldInfo) {
+                    resultContent.innerHTML = `
+                        <div class="result-card">
+                            <h3 class="result-title">${fieldInfo.title}</h3>
+                            <p class="result-description">${fieldInfo.description}</p>
+                            <p class="result-skills">Key skills: ${fieldInfo.skills}</p>
+                            <a href="${fieldInfo.link}" target="_blank" class="result-link">Learn More About ${fieldInfo.title}</a>
+                        </div>
+                    `;
+                } else {
+                    resultContent.innerHTML = `
+                        <div class="result-card">
+                            <h3 class="result-title">Multiple Fields Match Your Interests</h3>
+                            <p class="result-description">Your interests span across multiple engineering disciplines. Consider exploring these fields further:</p>
+                            <p class="result-skills">Based on your answers, you might enjoy: ${getTopFields()}</p>
+                            <a href="https://en.wikipedia.org/wiki/Engineering" target="_blank" class="result-link">Learn More About Engineering Fields</a>
+                        </div>
+                    `;
+                }
+                
+                // Show top results
+                showTopResults();
+                
+                // Animate progress bar to 100%
+                setTimeout(() => {
+                    resultProgress.style.width = '100%';
+                }, 300);
+            }
+            
+            function showTopResults() {
+                // Sort fields by score and get top 5
+                const sortedFields = Object.keys(state.scores)
+                    .filter(field => state.scores[field] > 0)
+                    .sort((a, b) => state.scores[b] - state.scores[a])
+                    .slice(0, 5);
+                
+                let topResultsHTML = '<h3>Your Top Engineering Matches</h3>';
+                
+                sortedFields.forEach(field => {
+                    const fieldName = engineeringFields[field] ? engineeringFields[field].title : field.toUpperCase();
+                    topResultsHTML += `
+                        <div class="top-result">
+                            <h4>${fieldName}</h4>
+                            <p>Score: ${state.scores[field]}</p>
+                        </div>
+                    `;
+                });
+                
+                topResultsContainer.innerHTML = topResultsHTML;
+            }
+            
+            function getTopFields() {
+                // Sort fields by score and return top 3
+                const sortedFields = Object.keys(state.scores)
+                    .filter(field => state.scores[field] > 0)
+                    .sort((a, b) => state.scores[b] - state.scores[a])
+                    .slice(0, 3);
+                
+                return sortedFields.map(field => {
+                    const fieldName = engineeringFields[field] ? engineeringFields[field].title : field.toUpperCase();
+                    return fieldName;
+                }).join(', ');
+            }
+            
+            function restartQuiz() {
+                // Reset state
+                state.currentQuestion = 0;
+                for (const field in state.scores) {
+                    state.scores[field] = 0;
+                }
+                
+                // Clear selections
+                document.querySelectorAll('.option').forEach(option => {
+                    option.classList.remove('selected');
+                });
+                
+                // Show intro
+                resultsContainer.style.display = 'none';
+                introContainer.classList.add('active');
+                resultProgress.style.width = '0%';
+            }
+            
+            function updateProgressBar() {
+                const progress = ((state.currentQuestion + 1) / state.questions.length) * 100;
+                resultProgress.style.width = `${progress}%`;
+            }
+        });
+    </script>
+</body>
+</html>

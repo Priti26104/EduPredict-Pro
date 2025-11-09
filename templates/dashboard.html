@@ -8,8 +8,15 @@
     <p class="lead">Welcome back, {{ username }}! Your comprehensive solution for college admission predictions.</p>
 </div>
 
-<div class="row mt-4">
-    <div class="col-md-6">
+<div class="section-title mb-4">
+    <h2><i class="fas fa-rocket me-2"></i>Get Started with Predictors</h2>
+    <p class="text-muted">Select your exam type to begin predicting colleges</p>
+</div>
+
+<div class="row mb-5">
+
+    <!-- Engineering Predictor -->
+    <div class="col-md-4 mb-4">
         <div class="feature-card">
             <div class="feature-icon engineering">
                 <i class="fas fa-microchip"></i>
@@ -26,8 +33,9 @@
             </div>
         </div>
     </div>
-    
-    <div class="col-md-6">
+
+    <!-- Pharmacy Predictor -->
+    <div class="col-md-4 mb-4">
         <div class="feature-card">
             <div class="feature-icon pharmacy">
                 <i class="fas fa-flask"></i>
@@ -44,43 +52,70 @@
             </div>
         </div>
     </div>
+
+    <!-- JEE Main Predictor -->
+    <div class="col-md-4 mb-4">
+        <div class="feature-card">
+           
+                <div class="feature-icon engineering">
+                <i class="fas fa-graduation-cap"></i>
+                </div>
+            
+            <div class="feature-content">
+                <h4>JEE Main Colleges</h4>
+                <p>Predict engineering colleges based on JEE Main scores</p>
+                <ul>
+                    <li><i class="fas fa-filter me-2"></i>Rank/Percentile filter</li>
+                    <li><i class="fas fa-university me-2"></i>IIIT/NIT Prediction</li>
+                    <li><i class="fas fa-download me-2"></i>Multi cap rounds</li>
+                </ul>
+                <a href="{{ url_for('jee') }}" class="btn btn-custom-primary">Get Started</a>
+            </div>
+        </div>
+    </div>
+
 </div>
+
 
 <!-- New Features Section -->
 <div class="row mt-4">
     <div class="col-md-4">
-        <div class="feature-card">
-            <div class="feature-icon advanced-filtering">
-                <i class="fas fa-sliders-h"></i>
-            </div>
-            <div class="feature-content">
-                <h4>Advanced Filtering</h4>
-                <p>Unique sorting and filtering features to find colleges that match your preferences perfectly</p>
-                <ul>
-                    <li><i class="fas fa-search me-2"></i>Multi-criteria search</li>
-                    <li><i class="fas fa-sort me-2"></i>Custom sorting options</li>
-                    <li><i class="fas fa-star me-2"></i>Preference-based ranking</li>
-                </ul>
-            </div>
+      <div class="feature-card">
+        <div class="feature-icon export-pdf">
+            <i class="fas fa-cogs"></i>
+         </div>
+        <div class="feature-content">
+            <h4>Engineering Colleges</h4>
+            <p>Discover engineering colleges based on JEE scores</p>
+            <ul>
+                <li><i class="fas fa-filter me-2"></i>Filter by branch, location, and rank</li>
+                <li><i class="fas fa-chart-line me-2"></i>Compare placement statistics</li>
+                <li><i class="fas fa-university me-2"></i>Explore college facilities and infrastructure</li>
+               
+            </ul>
+            <a href="{{ url_for('btech_colleges') }}" class="btn btn-custom-primary">Explore Colleges</a>
         </div>
+    </div>
+
     </div>
     
     <div class="col-md-4">
-        <div class="feature-card">
-            <div class="feature-icon export-pdf">
-                <i class="fas fa-file-pdf"></i>
-            </div>
-            <div class="feature-content">
-                <h4>Export as PDF</h4>
-                <p>Download your personalized college list as a PDF for offline reference and planning</p>
-                <ul>
-                    <li><i class="fas fa-download me-2"></i>One-click PDF generation</li>
-                    <li><i class="fas fa-print me-2"></i>Print-ready format</li>
-                    <li><i class="fas fa-share-alt me-2"></i>Easy sharing capability</li>
-                </ul>
-            </div>
+    <div class="feature-card">
+        <div class="feature-icon quiz-predictor">
+            <i class="fas fa-brain"></i>
+        </div>
+        <div class="feature-content">
+            <h4>Branch Predictor Quiz</h4>
+            <p>Discover which Engineering or Pharmacy branch suits you best</p>
+            <ul>
+                <li><i class="fas fa-question-circle me-2"></i>20-question aptitude quiz</li>
+                <li><i class="fas fa-robot me-2"></i>AI-based branch matching</li>
+                <li><i class="fas fa-user-graduate me-2"></i>Personalized course recommendations</li>
+            </ul>
+            <a href="{{ url_for('quiz') }}" class="btn btn-custom-primary">Attempt quiz</a>
         </div>
     </div>
+</div>
     
     <div class="col-md-4">
         <div class="feature-card">

@@ -1,0 +1,763 @@
+{% extends "base.html" %}
+
+{% block title %}Engineering colleges{% endblock %}
+
+{% block content %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering Colleges Directory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #b0b0b0;
+            font-size: 1.1rem;
+        }
+
+        /* Filter Section Styles */
+        .filter-section {
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .filter-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: 1px solid rgba(102, 126, 234, 0.5);
+            background: rgba(20, 20, 35, 0.8);
+            color: #ffffff;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.3);
+        }
+
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .filter-option input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 2px solid rgba(102, 126, 234, 0.5);
+            background: rgba(20, 20, 35, 0.8);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .filter-option input[type="checkbox"]:checked {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-color: #667eea;
+        }
+
+        .filter-option input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 12px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .filter-label {
+            font-size: 0.95rem;
+            color: #e0e0e0;
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .filter-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .filter-btn.reset {
+            background: rgba(100, 100, 100, 0.5);
+        }
+
+        .filter-btn.reset:hover {
+            background: rgba(120, 120, 120, 0.7);
+        }
+
+        .results-info {
+            margin-bottom: 20px;
+            color: #b0b0b0;
+            font-size: 0.95rem;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .colleges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+            gap: 25px;
+            padding: 20px 0;
+        }
+
+        .college-card {
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .college-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+
+        .college-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .institute-code {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .total-intake {
+            background: rgba(118, 75, 162, 0.2);
+            color: #b19cd9;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            border: 1px solid rgba(118, 75, 162, 0.5);
+        }
+
+        .college-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        /* Branches Section Styles */
+        .branches-section {
+            margin: 20px 0;
+        }
+
+        .branches-title {
+            font-size: 1rem;
+            color: #b0b0b0;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .branches-title::before {
+            content: '📚';
+            font-size: 0.9rem;
+        }
+
+        .branches-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .branch-tag {
+            background: rgba(102, 126, 234, 0.15);
+            color: #a3b4f4;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .branch-tag:hover {
+            background: rgba(102, 126, 234, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .no-branches {
+            color: #888;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        .status-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status.government {
+            background: rgba(76, 175, 80, 0.2);
+            color: #81c784;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .status.un-aided {
+            background: rgba(244, 67, 54, 0.2);
+            color: #ef9a9a;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+
+        .status.autonomous {
+            background: rgba(33, 150, 243, 0.2);
+            color: #90caf9;
+            border: 1px solid rgba(33, 150, 243, 0.3);
+        }
+
+        .status.university {
+            background: rgba(156, 39, 176, 0.2);
+            color: #ce93d8;
+            border: 1px solid rgba(156, 39, 176, 0.3);
+        }
+
+        .know-more-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .know-more-btn:hover {
+            transform: translateX(3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .know-more-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .no-link {
+            color: #888;
+            font-size: 0.85rem;
+            font-style: italic;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px 25px;
+            background: rgba(30, 30, 46, 0.6);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #b0b0b0;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .colleges-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .college-card {
+                padding: 20px;
+            }
+            
+            .filter-options {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .filter-actions {
+                justify-content: center;
+            }
+        }
+        .branches-section {
+            margin: 20px 0;
+        }
+
+        .branches-title {
+            font-size: 1rem;
+            color: #b0b0b0;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .branches-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .branch-tag {
+            background: rgba(102, 126, 234, 0.1);
+            color: #a3b4f4;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .branch-tag:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .no-branches {
+            color: #888;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        /* Add to your existing media query */
+        @media (max-width: 768px) {
+            .branches-list {
+                gap: 6px;
+            }
+            
+            .branch-tag {
+                padding: 5px 10px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Engineering Colleges Directory</h1>
+            <p>Comprehensive list of engineering institutes with detailed information</p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number">{{ colleges|length }}</div>
+                <div class="stat-label">Total Colleges</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ colleges|selectattr('status', 'equalto', 'Government')|list|length }}</div>
+                <div class="stat-label">Government Colleges</div>
+            </div>
+             <div class="stat-item">
+                <div class="stat-number">{{ colleges|selectattr('status', 'equalto', 'Autonomous')|list|length }}</div>
+                <div class="stat-label">Autonomous Colleges</div>
+            </div>
+        </div>
+
+        <!-- Filter Section - Add branch filter -->
+        <div class="filter-section">
+            <h3 class="filter-title">Filter Colleges</h3>
+            
+            <input type="text" id="searchInput" class="search-box" placeholder="Search by college name or branch...">
+            
+            <div class="filter-options">
+                <div class="filter-option">
+                    <input type="checkbox" id="filterGovernment" value="Government">
+                    <label for="filterGovernment" class="filter-label">Government</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filterAutonomous" value="Autonomous">
+                    <label for="filterAutonomous" class="filter-label">Autonomous</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filterUnaided" value="Un-Aided">
+                    <label for="filterUnaided" class="filter-label">Un-Aided</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filterUniversity" value="University">
+                    <label for="filterUniversity" class="filter-label">University</label>
+                </div>
+                <!-- Add branch filter -->
+                <select id="branchFilter" class="search-box" style="width: auto; margin-left: auto;">
+                    <option value="">All Branches</option>
+                    <option value="Civil Engineering">Civil Engineering</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Electrical">Electrical</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Mechanical">Mechanical</option>
+                    <option value="AI">Artificial Intelligence</option>
+                </select>
+            </div>
+            
+            <div class="filter-actions">
+                <button class="filter-btn reset" id="resetFilters">Reset Filters</button>
+                <button class="filter-btn" id="applyFilters">Apply Filters</button>
+            </div>
+        </div>
+
+        <div class="results-info" id="resultsInfo">
+            Showing all {{ colleges|length }} colleges
+        </div>
+
+        <div class="colleges-grid" id="collegesGrid">
+            {% for college in colleges %}
+            <div class="college-card" data-college='{{ college|tojson }}'>
+                <div class="card-header">
+                    <div class="institute-code">Code: {{ college.code }}</div>
+                    <div class="total-intake">Intake: {{ college.intake }}</div>
+                </div>
+                
+                <h2 class="college-name">{{ college.name }}</h2>
+                
+                <!-- Branches Section -->
+                <div class="branches-section">
+                    <div class="branches-title">
+                        <span>🏛️ Available Branches:</span>
+                    </div>
+                    <div class="branches-list">
+                        {% if college.branches %}
+                            {% for branch in college.branches %}
+                                {% if branch and branch != "No branch data available" %}
+                                    <span class="branch-tag">{{ branch }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <span class="no-branches">No branch information available</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="status-section">
+                    <div>
+                        {% if 'Government' in college.status %}
+                            <span class="status government">Government</span>
+                        {% endif %}
+                        {% if 'Un-Aided' in college.status %}
+                            <span class="status un-aided">Un-Aided</span>
+                        {% endif %}
+                        {% if 'Autonomous' in college.status %}
+                            <span class="status autonomous">Autonomous</span>
+                        {% endif %}
+                        {% if 'University' in college.status %}
+                            <span class="status university">University</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div>
+                        {% if college.link %}
+                            <a href="{{ college.link }}" target="_blank" class="know-more-btn">
+                                Know More →
+                            </a>
+                        {% else %}
+                            <span class="no-link">Link not available</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const collegesGrid = document.getElementById('collegesGrid');
+            const searchInput = document.getElementById('searchInput');
+            const filterGovernment = document.getElementById('filterGovernment');
+            const filterAutonomous = document.getElementById('filterAutonomous');
+            const filterUnaided = document.getElementById('filterUnaided');
+            const filterUniversity = document.getElementById('filterUniversity');
+            const branchFilter = document.getElementById('branchFilter');
+            const applyFiltersBtn = document.getElementById('applyFilters');
+            const resetFiltersBtn = document.getElementById('resetFilters');
+            const resultsInfo = document.getElementById('resultsInfo');
+            
+            const allColleges = Array.from(collegesGrid.children).map(card => {
+                return {
+                    element: card,
+                    data: JSON.parse(card.getAttribute('data-college'))
+                };
+            });
+            
+            function filterColleges() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const selectedFilters = [];
+                const selectedBranch = branchFilter.value;
+                
+                if (filterGovernment.checked) selectedFilters.push('Government');
+                if (filterAutonomous.checked) selectedFilters.push('Autonomous');
+                if (filterUnaided.checked) selectedFilters.push('Un-Aided');
+                if (filterUniversity.checked) selectedFilters.push('University');
+                
+                let visibleCount = 0;
+                
+                allColleges.forEach(({element, data}) => {
+                    const nameMatch = data.name.toLowerCase().includes(searchTerm);
+                    
+                    // Branch search
+                    const branchMatch = searchTerm === '' || 
+                        (data.branches && data.branches.some(branch => 
+                            branch && branch.toLowerCase().includes(searchTerm)
+                        ));
+                    
+                    let statusMatch = true;
+                    if (selectedFilters.length > 0) {
+                        statusMatch = selectedFilters.some(filter => 
+                            data.status.includes(filter)
+                        );
+                    }
+                    
+                    // Branch filter
+                    let branchFilterMatch = true;
+                    if (selectedBranch) {
+                        branchFilterMatch = data.branches && 
+                            data.branches.some(branch => 
+                                branch && branch.includes(selectedBranch)
+                            );
+                    }
+                    
+                    if (nameMatch && statusMatch && branchMatch && branchFilterMatch) {
+                        element.style.display = 'block';
+                        visibleCount++;
+                    } else {
+                        element.style.display = 'none';
+                    }
+                });
+                
+                // Update results info
+                if (visibleCount === allColleges.length) {
+                    resultsInfo.textContent = `Showing all ${allColleges.length} colleges`;
+                } else {
+                    resultsInfo.textContent = `Showing ${visibleCount} of ${allColleges.length} colleges`;
+                }
+                
+                // Show no results message if needed
+                if (visibleCount === 0) {
+                    if (!document.getElementById('noResults')) {
+                        const noResults = document.createElement('div');
+                        noResults.id = 'noResults';
+                        noResults.className = 'no-results';
+                        noResults.textContent = 'No colleges match your search criteria. Try adjusting your filters.';
+                        collegesGrid.appendChild(noResults);
+                    }
+                } else {
+                    const noResults = document.getElementById('noResults');
+                    if (noResults) {
+                        noResults.remove();
+                    }
+                }
+            }
+            
+            // Event listeners
+            searchInput.addEventListener('input', filterColleges);
+            applyFiltersBtn.addEventListener('click', filterColleges);
+            branchFilter.addEventListener('change', filterColleges);
+            
+            resetFiltersBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                filterGovernment.checked = false;
+                filterAutonomous.checked = false;
+                filterUnaided.checked = false;
+                filterUniversity.checked = false;
+                branchFilter.value = '';
+                filterColleges();
+            });
+            
+            // Your existing interactive features remain the same
+            const cards = document.querySelectorAll('.college-card');
+            
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+
+            // Add click animation for buttons
+            const buttons = document.querySelectorAll('.know-more-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    if (!this.href) return;
+                    
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.cssText = `
+                        position: absolute;
+                        border-radius: 50%;
+                        background: rgba(255, 255, 255, 0.5);
+                        transform: scale(0);
+                        animation: ripple 600ms linear;
+                        width: ${size}px;
+                        height: ${size}px;
+                        left: ${x}px;
+                        top: ${y}px;
+                    `;
+                    
+                    this.style.position = 'relative';
+                    this.style.overflow = 'hidden';
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            });
+        });
+
+        // Add ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+{% endblock %}
