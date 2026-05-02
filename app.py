@@ -735,6 +735,98 @@ def quiz():
    
     return render_template('quiz.html')
 
+@app.route('/admission_details')
+def admission_details():
+    return render_template('admission_details.html')  # or your HTML page name
+
+
+class CollegeMessage(db.Model):
+    __tablename__ = 'college_messages'
+    id          = db.Column(db.Integer, primary_key=True)
+    college_code= db.Column(db.String(20), nullable=False, index=True)
+    user_id     = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    author_name = db.Column(db.String(80), nullable=False)
+    role        = db.Column(db.String(20), default='student')   # 'alumni' or 'student'
+    batch_year  = db.Column(db.String(10), nullable=True)       # e.g. "2021"
+    content     = db.Column(db.Text, nullable=False)
+    likes       = db.Column(db.Integer, default=0)
+    created_at  = db.Column(db.DateTime, default=datetime.utcnow)
+
+class MessageLike(db.Model):
+    __tablename__ = 'message_likes'
+    id         = db.Column(db.Integer, primary_key=True)
+    message_id = db.Column(db.Integer, db.ForeignKey('college_messages.id'))
+    user_id    = db.Column(db.Integer, db.ForeignKey('user.id'))
+    db.UniqueConstraint('message_id', 'user_id', name='unique_like')
+
+
+import pandas as pd
+from datetime import datetime
+
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+file_path = os.path.join(BASE_DIR, 'data', 'btech.xls.csv')
+
+COLLEGES_DF = pd.read_csv(file_path, encoding='utf-8-sig')
+
+# 🔥 CLEAN DATA (IMPORTANT)
+COLLEGES_DF = COLLEGES_DF.fillna('')
+COLLEGES_DF['Institute Name'] = COLLEGES_DF['Institute Name'].astype(str)
+COLLEGES_DF['Institute Code'] = COLLEGES_DF['Institute Code'].astype(str)
+@app.route('/alumni-chat')
+def alumni_chat():
+    colleges = COLLEGES_DF[['Institute Code', 'Institute Name']].to_dict('records')
+    return render_template('alumni_chat.html', colleges=colleges)
+@app.route('/api/messages/<college_code>', methods=['GET'])
+def get_messages(college_code):
+    msgs = CollegeMessage.query.filter_by(college_code=college_code)\
+               .order_by(CollegeMessage.created_at.asc()).all()
+    return jsonify([{
+        'id': m.id, 'author': m.author_name, 'role': m.role,
+        'batch': m.batch_year, 'text': m.content,
+        'likes': m.likes, 'time': m.created_at.strftime('%d %b %Y')
+    } for m in msgs])
+@app.route('/api/messages/<college_code>', methods=['POST'])
+def post_message(college_code):
+    data = request.get_json()
+
+    name  = str(data.get('name') or 'Anonymous')[:80]
+    role  = str(data.get('role') or 'student')
+    batch = str(data.get('batch') or '')[:10]
+    text  = str(data.get('text') or '')[:2000]
+
+    msg = CollegeMessage(
+        college_code = str(college_code),
+        user_id      = session.get('user_id'),
+        author_name  = name,
+        role         = role,
+        batch_year   = batch,
+        content      = text
+    )
+
+    db.session.add(msg)
+    db.session.commit()
+
+    return jsonify({'success': True, 'id': msg.id})
+@app.route('/api/messages/like/<int:msg_id>', methods=['POST'])
+def like_message(msg_id):
+    if 'user_id' not in session:
+        return jsonify({'error': 'Login required'}), 401
+    existing = MessageLike.query.filter_by(
+        message_id=msg_id, user_id=session['user_id']).first()
+    msg = CollegeMessage.query.get_or_404(msg_id)
+    if existing:
+        db.session.delete(existing)
+        msg.likes = max(0, msg.likes - 1)
+        liked = False
+    else:
+        db.session.add(MessageLike(message_id=msg_id, user_id=session['user_id']))
+        msg.likes += 1
+        liked = True
+    db.session.commit()
+    return jsonify({'likes': msg.likes, 'liked': liked})
+
 if __name__ == '__main__':
     # Create data directory if it doesn't exist
     os.makedirs('data', exist_ok=True)

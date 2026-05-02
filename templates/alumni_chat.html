@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Alumni Connect – EduPredict Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* -------------------- RESET & GLOBAL -------------------- */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg-deep: #0a0c15;
+    --surface: #11131f;
+    --surface-elevated: #181c2c;
+    --border-soft: rgba(66, 71, 112, 0.35);
+    --accent-purple: #8b5cf6;
+    --accent-pink: #ec4899;
+    --accent-cyan: #06b6d4;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #5b6b8c;
+    --bubble-user: linear-gradient(135deg, #1e2538, #141a2c);
+    --bubble-other: #1b1f2e;
+    --glow-subtle: 0 0 10px rgba(139, 92, 246, 0.2);
+  }
+
+  body {
+    background: var(--bg-deep);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--text-primary);
+    min-height: 100vh;
+    letter-spacing: -0.01em;
+  }
+
+  /* subtle noise + grain */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 20% 30%, rgba(139,92,246,0.02) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* -------------------- TOP NAVBAR (unchanged visual but polished) -------------------- */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10, 12, 21, 0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(139, 92, 246, 0.25);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .nav-logo {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(130deg, #c084fc, #f472b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-decoration: none;
+    letter-spacing: -0.3px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 6px;
+    background: rgba(255,255,255,0.02);
+    padding: 4px;
+    border-radius: 40px;
+  }
+
+  .nav-links a {
+    padding: 6px 18px;
+    border-radius: 32px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  .nav-links a:hover {
+    background: rgba(139, 92, 246, 0.15);
+    color: white;
+  }
+
+  .nav-links a.active {
+    background: rgba(139, 92, 246, 0.2);
+    color: #c084fc;
+    box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.4);
+  }
+
+  .nav-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.85rem;
+    background: rgba(255,255,255,0.02);
+    padding: 5px 12px;
+    border-radius: 40px;
+  }
+
+  .logout-btn {
+    padding: 5px 14px;
+    background: rgba(236, 72, 153, 0.1);
+    border: 1px solid rgba(236, 72, 153, 0.35);
+    border-radius: 40px;
+    color: #f472b6;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: 0.2s;
+  }
+
+  .logout-btn:hover {
+    background: rgba(236, 72, 153, 0.2);
+  }
+
+  /* -------------------- MAIN GRID (sidebar + CENTERED chat) -------------------- */
+  .page {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    height: calc(100vh - 64px);
+    overflow: hidden;
+  }
+
+  /* Sidebar (unchanged styling structurally) */
+  .sidebar {
+    border-right: 1px solid var(--border-soft);
+    background: rgba(10, 12, 21, 0.7);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-header {
+    padding: 20px 18px 14px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .sidebar-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #a78bfa, #f472b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 14px;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  .search-wrap input:focus {
+    border-color: var(--accent-purple);
+    box-shadow: 0 0 0 2px rgba(139,92,246,0.2);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1rem;
+  }
+
+  .college-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 12px;
+  }
+
+  .college-item {
+    padding: 12px 14px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+  }
+
+  .college-item:hover {
+    background: rgba(139, 92, 246, 0.1);
+  }
+
+  .college-item.active {
+    background: rgba(139, 92, 246, 0.18);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+  }
+
+  .college-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    border: 1px solid rgba(139,92,246,0.4);
+    color: #c084fc;
+  }
+
+  .college-info {
+    flex: 1;
+  }
+
+  .college-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .college-sub {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .msg-count {
+    font-size: 0.7rem;
+    background: rgba(139,92,246,0.2);
+    padding: 2px 8px;
+    border-radius: 40px;
+    color: #c084fc;
+  }
+
+  /* ========== CHAT PANEL – FULLY MODERN, CENTERED, CHATGPT STYLE ========== */
+  .chat-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: rgba(5, 7, 15, 0.5);
+  }
+
+  /* empty state refined */
+  .empty-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.8rem;
+  }
+
+  .empty-panel .e-icon {
+    font-size: 4rem;
+    opacity: 0.3;
+    background: rgba(139,92,246,0.1);
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    backdrop-filter: blur(8px);
+  }
+
+  /* chat view container */
+  #chatView {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* stats bar (subtle) */
+  .stats-bar {
+    display: flex;
+    background: rgba(17, 19, 31, 0.7);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-soft);
+    gap: 2rem;
+    padding: 12px 32px;
+    flex-shrink: 0;
+  }
+
+  .stat-item {
+    text-align: left;
+  }
+
+  .stat-num {
+    font-family: 'Plus Jakarta Sans', monospace;
+    font-size: 1.55rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #c084fc, #f472b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stat-lbl {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.3px;
+  }
+
+  /* chat header */
+  .chat-header {
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border-soft);
+    flex-shrink: 0;
+    background: rgba(10,12,21,0.3);
+  }
+
+  .chat-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .chat-sub {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .online-dot {
+    width: 8px;
+    height: 8px;
+    background: #10b981;
+    border-radius: 50%;
+    box-shadow: 0 0 6px #10b981;
+  }
+
+  .stats-chips {
+    display: flex;
+    gap: 8px;
+  }
+
+  .chip {
+    font-size: 0.7rem;
+    padding: 4px 11px;
+    border-radius: 30px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border-soft);
+  }
+
+  /* MESSAGES AREA – CENTERED & MAX-WIDTH LIKE CHATGPT */
+  .messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    scroll-behavior: smooth;
+  }
+
+  /* Container that centers message column */
+  .messages-area > * {
+    max-width: 780px;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* date separator */
+  .date-sep {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin: 12px 0 8px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .date-sep::before, .date-sep::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-soft);
+  }
+
+  /* message row */
+  .message {
+    display: flex;
+    gap: 14px;
+    width: 100%;
+    animation: slideIn 0.25s ease-out;
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* current user align-right */
+  .message.current-user {
+    flex-direction: row-reverse;
+  }
+
+  .message.current-user .msg-body-wrap {
+    align-items: flex-end;
+  }
+
+  .message.current-user .msg-meta {
+    flex-direction: row-reverse;
+  }
+
+  .message.current-user .msg-bubble {
+    background: linear-gradient(135deg, #1e2a3a, #0f172a);
+    border: 1px solid rgba(139,92,246,0.35);
+    border-radius: 22px 22px 6px 22px;
+  }
+
+  .message:not(.current-user) .msg-bubble {
+    background: var(--bubble-other);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 22px 22px 22px 6px;
+  }
+
+  .msg-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    background: rgba(139,92,246,0.2);
+    backdrop-filter: blur(4px);
+  }
+
+  .msg-body-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+
+  .msg-author-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .role-badge {
+    font-size: 0.65rem;
+    padding: 2px 10px;
+    border-radius: 30px;
+    font-weight: 600;
+  }
+
+  .badge-alumni {
+    background: rgba(6,182,212,0.15);
+    color: #67e8f9;
+    border: 0.5px solid rgba(6,182,212,0.4);
+  }
+
+  .badge-student {
+    background: rgba(236,72,153,0.15);
+    color: #f472b6;
+    border: 0.5px solid rgba(236,72,153,0.4);
+  }
+
+  .msg-timestamp {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+  }
+
+  .msg-bubble {
+    padding: 12px 18px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    word-break: break-word;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    transition: all 0.1s;
+  }
+
+  .msg-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    opacity: 0.65;
+    transition: opacity 0.15s;
+  }
+
+  .message:hover .msg-actions {
+    opacity: 1;
+  }
+
+  .action-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .action-btn:hover {
+    background: rgba(236,72,153,0.2);
+    color: #f472b6;
+  }
+
+  .action-btn.liked {
+    color: #f472b6;
+    background: rgba(236,72,153,0.15);
+  }
+
+  /* STICKY INPUT AREA (modern floating dock style) */
+  .input-area {
+    border-top: 1px solid var(--border-soft);
+    background: rgba(10, 12, 21, 0.9);
+    backdrop-filter: blur(24px);
+    padding: 20px 32px 24px;
+    flex-shrink: 0;
+  }
+
+  .input-meta {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .input-meta input,
+  .input-meta select {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-soft);
+    padding: 10px 14px;
+    border-radius: 30px;
+    font-size: 0.8rem;
+    color: white;
+    outline: none;
+    transition: 0.2s;
+    font-family: inherit;
+  }
+
+  .input-meta input:focus,
+  .input-meta select:focus {
+    border-color: var(--accent-purple);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    background: rgba(0,0,0,0.3);
+    border-radius: 48px;
+    padding: 4px 4px 4px 18px;
+    border: 1px solid var(--border-soft);
+    transition: all 0.2s;
+  }
+
+  .input-row:focus-within {
+    border-color: var(--accent-purple);
+    box-shadow: 0 0 0 2px rgba(139,92,246,0.2);
+  }
+
+  .input-row textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 14px 0;
+    font-size: 0.9rem;
+    color: white;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+    max-height: 120px;
+  }
+
+  .send-btn {
+    background: linear-gradient(120deg, #8b5cf6, #ec4899);
+    border: none;
+    border-radius: 40px;
+    padding: 10px 24px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .send-btn:hover {
+    transform: scale(0.97);
+    opacity: 0.9;
+  }
+
+  .char-count {
+    text-align: right;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+  .flash-messages {
+    max-width: 780px;
+    margin: 12px auto 0;
+    width: 100%;
+  }
+
+  /* responsive adjustments */
+  @media (max-width: 760px) {
+    .page {
+      grid-template-columns: 1fr;
+    }
+    .sidebar {
+      display: none;
+    }
+    .sidebar.mobile-open {
+      display: flex;
+      position: fixed;
+      width: 80%;
+      z-index: 200;
+      height: calc(100% - 64px);
+      background: #0a0c15;
+    }
+    .mobile-toggle {
+      display: block;
+    }
+    .stats-bar, .chat-header, .input-area {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .messages-area {
+      padding: 20px 12px;
+    }
+  }
+
+  @media (min-width: 761px) {
+    .mobile-toggle {
+      display: none;
+    }
+  }
+
+  .mobile-toggle {
+    background: rgba(139,92,246,0.15);
+    padding: 6px 12px;
+    border-radius: 30px;
+    border: none;
+    color: white;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  ::-webkit-scrollbar {
+    width: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2d3748;
+    border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR unchanged structure -->
+<nav class="navbar">
+  <a href="{{ url_for('index') }}" class="nav-logo">⚡ EduPredict Pro</a>
+  <div class="nav-links">
+    <a href="{{ url_for('engineering') }}">Engineering</a>
+    <a href="{{ url_for('pharmacy') }}">Pharmacy</a>
+    <a href="{{ url_for('jee') }}">JEE/NIT</a>
+    <a href="{{ url_for('alumni_chat') }}" class="active">Alumni Chat</a>
+    <a href="{{ url_for('analytics') }}">Analytics</a>
+  </div>
+  <div class="nav-user">
+    {% if session.get('user_id') %}
+      <span>👤 {{ session.get('username', 'User') }}</span>
+      <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}" class="logout-btn" style="color:#a78bfa;">Login</a>
+    {% endif %}
+    <button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('mobile-open')">☰ Colleges</button>
+  </div>
+</nav>
+
+<div class="page">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">🎓 College Chat Rooms</div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput" placeholder="Search college or city…" oninput="filterColleges(this.value)">
+      </div>
+    </div>
+    <div class="college-list" id="collegeList">
+      {% for college in colleges %}
+      <div class="college-item {% if selected_code == college['Institute Code']|string %}active{% endif %}"
+           onclick="selectCollege('{{ college['Institute Code'] }}', this)"
+           data-name="{{ college['Institute Name'] | lower }}"
+           data-city="{{ college.get('City','') | lower }}">
+        <div class="college-avatar">{{ college['Institute Name'][:2] | upper }}</div>
+        <div class="college-info">
+          <div class="college-name">{{ college['Institute Name'] }}</div>
+          <div class="college-sub">Code: {{ college['Institute Code'] }}</div>
+        </div>
+        <span class="msg-count" id="count-{{ college['Institute Code'] }}">—</span>
+      </div>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <main class="chat-panel" id="chatPanel">
+    <div class="empty-panel" id="emptyPanel" {% if selected_code %}style="display:none"{% endif %}>
+      <div class="e-icon">💬</div>
+      <h3 style="font-weight:600">Select a college</h3>
+      <p style="color:#94a3b8">Join authentic alumni & student conversations</p>
+    </div>
+
+    <div id="chatView" {% if not selected_code %}style="display:none"{% else %}style="display:flex"{% endif %}>
+      <div class="stats-bar">
+        <div class="stat-item"><span class="stat-num" id="statMessages">0</span><div class="stat-lbl">Reviews</div></div>
+        <div class="stat-item"><span class="stat-num" id="statAlumni">0</span><div class="stat-lbl">Alumni</div></div>
+        <div class="stat-item"><span class="stat-num" id="statStudents">0</span><div class="stat-lbl">Students</div></div>
+      </div>
+      <div class="chat-header">
+        <div class="chat-header-top" style="display:flex; justify-content: space-between;">
+          <div><div class="chat-title" id="chatTitle">—</div><div class="chat-sub"><span class="online-dot"></span><span id="chatMeta">Active community</span></div></div>
+          <div class="stats-chips"><span class="chip" id="chipCode">Code: —</span><span class="chip" id="chipType">—</span><span class="chip" id="chipCity">—</span></div>
+        </div>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="flash-messages">{% for category, message in messages %}<div class="flash flash-{{ category }}" style="background:rgba(139,92,246,0.1); border-radius:20px; padding:8px 14px; margin-bottom:8px;">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      <div class="messages-area" id="messagesArea"><div class="no-messages" id="noMessages" style="text-align:center;"><span>🌱</span><p>No reviews yet — start the conversation</p></div></div>
+      <div class="input-area">
+        <div class="input-meta">
+          <input type="text" id="inputName" placeholder="Your name" value="{{ session.get('username','') }}">
+          <select id="inputRole"><option value="alumni">🎓 Alumni</option><option value="student">📚 Student</option></select>
+          <input type="text" id="inputBatch" placeholder="Batch (e.g. 2021)">
+        </div>
+        <div class="input-row">
+          <textarea id="msgInput" placeholder="Share placement insights, campus life, or ask something..." maxlength="1000" oninput="updateCharCount(this)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send →</button>
+        </div>
+        <div class="char-count" id="charCount">0 / 1000</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const COLLEGES = {{ colleges | tojson }};
+  const COLLEGE_MAP = {};
+  COLLEGES.forEach(c => { COLLEGE_MAP[String(c['Institute Code'])] = c; });
+  let currentCode = "{{ selected_code | default('') }}";
+  let messagePoll = null;
+  let currentUserId = "{{ session.get('user_id', '') }}";
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadAllCounts();
+    if(currentCode && COLLEGE_MAP[currentCode]) openChat(currentCode, COLLEGE_MAP[currentCode]['Institute Name'], COLLEGE_MAP[currentCode]);
+    const urlParams = new URLSearchParams(window.location.search);
+    if(urlParams.get('college') && !currentCode) {
+      let ccode = urlParams.get('college');
+      let el = document.querySelector(`.college-item[onclick*="'${ccode}'"]`);
+      if(el) el.click();
+    }
+  });
+
+  function filterColleges(q){ let v = q.toLowerCase(); document.querySelectorAll('.college-item').forEach(el=>{ let n = el.dataset.name||'', c=el.dataset.city||''; el.style.display = (!v || n.includes(v) || c.includes(v)) ? '' : 'none'; }); }
+  function selectCollege(code, el){ document.querySelectorAll('.college-item').forEach(i=>i.classList.remove('active')); el.classList.add('active'); let col = COLLEGE_MAP[String(code)]; if(col){ currentCode=String(code); openChat(currentCode, col['Institute Name'], col); history.pushState({},'',`?college=${code}`);} }
+  function openChat(code,name,college){ document.getElementById('emptyPanel').style.display='none'; document.getElementById('chatView').style.display='flex'; document.getElementById('chatTitle').innerText=name; document.getElementById('chatMeta').innerHTML = `${college['City']||'Maharashtra'} · ${college['Status']||'Active'}`; document.getElementById('chipCode').innerText=`Code: ${code}`; document.getElementById('chipType').innerText=college['Status']?.split(',')[0]||'Institute'; document.getElementById('chipCity').innerText=college['City']||'MH'; loadMessages(code); if(messagePoll) clearInterval(messagePoll); messagePoll = setInterval(()=>loadMessages(code),15000);}
+  
+  function loadMessages(code){ fetch(`/api/messages/${code}`).then(r=>r.json()).then(data=>renderMessages(data)).catch(e=>console.log); }
+  function renderMessages(messages){
+    const area = document.getElementById('messagesArea'); const noMsgDiv = document.getElementById('noMessages');
+    if(!messages.length){ if(noMsgDiv) noMsgDiv.style.display='block'; area.innerHTML='<div class="no-messages" id="noMessages" style="text-align:center;"><span>🌱</span><p>No reviews yet — start the conversation</p></div>'; updateStats([],[],[]); return; }
+    if(noMsgDiv) noMsgDiv.style.display='none';
+    const atBottom = area.scrollHeight - area.clientHeight - area.scrollTop < 80;
+    area.innerHTML = '';
+    let lastDate=null;
+    const alumniArr = messages.filter(m=>m.role==='alumni'), studentsArr=messages.filter(m=>m.role==='student');
+    updateStats(messages,alumniArr,studentsArr);
+    const currentUserName = (document.getElementById('inputName').value || "{{ session.get('username','') }}").toLowerCase();
+    messages.forEach((msg,i)=>{
+      const msgDate = msg.date_label || formatDate(msg.time);
+      if(msgDate !== lastDate){ let sep=document.createElement('div'); sep.className='date-sep'; sep.textContent=msgDate; area.appendChild(sep); lastDate=msgDate;}
+      const isCurrent = msg.author && msg.author.toLowerCase() === currentUserName && currentUserName !== '';
+      const msgDiv = document.createElement('div'); msgDiv.className = `message ${isCurrent ? 'current-user' : ''}`;
+      const avatarInitials = (msg.author||'AN').slice(0,2).toUpperCase();
+      msgDiv.innerHTML = `
+        <div class="msg-avatar" style="background:#2d3a5e; border:none;">${avatarInitials}</div>
+        <div class="msg-body-wrap">
+          <div class="msg-meta"><span class="msg-author-name">${escapeHtml(msg.author)}</span><span class="role-badge badge-${msg.role}">${msg.role==='alumni'?'Alumni':'Student'}</span>${msg.batch?`<span class="msg-timestamp">Batch ${escapeHtml(msg.batch)}</span>`:''}<span class="msg-timestamp">${escapeHtml(msg.time)}</span></div>
+          <div class="msg-bubble">${escapeHtml(msg.text)}</div>
+          <div class="msg-actions"><button class="action-btn ${msg.user_liked?'liked':''}" id="like-btn-${msg.id}" onclick="toggleLike(${msg.id})">♥ <span id="like-count-${msg.id}">${msg.likes}</span></button><button class="action-btn reply-btn" onclick="setReplyTarget('${escapeHtml(msg.author)}')">↩ Reply</button></div>
+        </div>`;
+      area.appendChild(msgDiv);
+    });
+    if(atBottom) area.scrollTop = area.scrollHeight;
+    if(currentCode) updateCollegeCount(currentCode, messages.length);
+  }
+  function updateStats(all,alumni,students){ document.getElementById('statMessages').innerText=all.length; document.getElementById('statAlumni').innerText=alumni.length; document.getElementById('statStudents').innerText=students.length; }
+  function updateCollegeCount(code,count){ let el=document.getElementById(`count-${code}`); if(el) el.innerText=count||'0'; }
+  function loadAllCounts(){ COLLEGES.slice(0,30).forEach(c=>{ fetch(`/api/messages/${c['Institute Code']}`).then(r=>r.json()).then(data=>updateCollegeCount(c['Institute Code'],data.length)).catch(()=>{}); });}
+  function sendMessage(){ if(!currentCode) return; let name=document.getElementById('inputName').value.trim()||'Anonymous'; let role=document.getElementById('inputRole').value; let batch=document.getElementById('inputBatch').value.trim(); let text=document.getElementById('msgInput').value.trim(); if(!text){ flashInput(); return; } if(text.length>1000) return; let btn=document.getElementById('sendBtn'); btn.disabled=true; btn.textContent='Sending…'; fetch(`/api/messages/${currentCode}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,role,batch,text})}).then(r=>r.json()).then(data=>{ if(data.success){ document.getElementById('msgInput').value=''; document.getElementById('charCount').innerText='0 / 1000'; loadMessages(currentCode); } else alert(data.error||'Failed'); }).catch(()=>alert('Network error')).finally(()=>{ btn.disabled=false; btn.textContent='Send →'; });}
+  function toggleLike(msgId){ fetch(`/api/messages/like/${msgId}`,{method:'POST'}).then(r=>r.json()).then(data=>{ if(data.error){ alert('Please login to like.'); return; } let btn=document.getElementById(`like-btn-${msgId}`); let cntSpan=document.getElementById(`like-count-${msgId}`); if(btn) btn.className=`action-btn ${data.liked?'liked':''}`; if(cntSpan) cntSpan.innerText=data.likes; }).catch(()=>{});}
+  function setReplyTarget(author){ let ta=document.getElementById('msgInput'); if(!ta.value.startsWith('@')) ta.value=`@${author} `; ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); }
+  function updateCharCount(ta){ let len=ta.value.length; let el=document.getElementById('charCount'); el.innerText=`${len}/1000`; ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight,120)+'px';}
+  function flashInput(){ let ta=document.getElementById('msgInput'); ta.style.border='1px solid #f87171'; setTimeout(()=>ta.style.border='',1200);}
+  function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function formatDate(iso){ if(!iso) return 'Today'; try{ return new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return iso; } }
+  document.addEventListener('keydown',(e)=>{ if(e.ctrlKey && e.key==='Enter'){ e.preventDefault(); sendMessage(); } });
+</script>
+</body>
+</html>

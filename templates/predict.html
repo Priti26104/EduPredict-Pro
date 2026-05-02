@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Predictor{% endblock %}
+
+{% block styles %}
+<style>
+
+.container {
+    text-align: center;
+    margin-top: 40px;
+}
+
+.form-box {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+input, select {
+    padding: 10px;
+    border-radius: 6px;
+    border: none;
+}
+
+button {
+    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.results {
+    width: 80%;
+    margin: 30px auto;
+}
+
+.card {
+    background: linear-gradient(135deg, #1f2937, #312e81);
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.safe { border-left: 5px solid #22c55e; }
+.target { border-left: 5px solid #facc15; }
+.dream { border-left: 5px solid #ef4444; }
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+    <h2>🎓 Admission Predictor</h2>
+
+    <div class="form-box">
+        <input type="number" id="percentile" placeholder="Percentile">
+
+        <select id="category">
+            <option value="GOPENH">General</option>
+            <option value="GSCS">SC</option>
+            <option value="GSTS">ST</option>
+        </select>
+
+        <button onclick="predict()">Predict</button>
+    </div>
+</div>
+
+<div id="results" class="results"></div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+function predict() {
+
+    let percentile = document.getElementById("percentile").value;
+    let category = document.getElementById("category").value;
+
+    if (!percentile) {
+        alert("Enter percentile");
+        return;
+    }
+
+    fetch("/predict", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            percentile: percentile,
+            category: category
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        console.log(data);
+
+        if (!data || data.length === 0) {
+            document.getElementById("results").innerHTML =
+                "<h3>No colleges found</h3>";
+            return;
+        }
+
+        let html = "";
+
+        data.forEach(college => {
+
+            let cls =
+                college.status === "Safe" ? "safe" :
+                college.status === "Target" ? "target" :
+                "dream";
+
+            html += `
+                <div class="card ${cls}">
+                    <h3>${college.college}</h3>
+                    <p>Branch: ${college.branch}</p>
+                    <p>Cutoff: ${college.cutoff}</p>
+                    <p>Chance: ${college.probability}% (${college.status})</p>
+                </div>
+            `;
+        });
+
+        document.getElementById("results").innerHTML = html;
+    });
+}
+</script>
+
+{% endblock %}

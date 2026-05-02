@@ -1,0 +1,618 @@
+{% extends "base.html" %}
+
+{% block title %}Engineering Predictor{% endblock %}
+
+{% block content %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>EduPredict Pro | Neon Cyber Dashboard</title>
+    <!-- Google Fonts: Inter + Space Grotesk for tech edge -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ===== DARK NEON THEME: deep navy + purple/pink gradients ===== */
+        :root {
+            --bg-deep: #0a0c15;
+            --bg-elevated: #0f1222;
+            --bg-card: rgba(18, 22, 40, 0.65);
+            --glass-border: rgba(120, 80, 255, 0.2);
+            --neon-purple: #a855f7;
+            --neon-pink: #ec4899;
+            --neon-blue: #3b82f6;
+            --gradient-primary: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            --gradient-secondary: linear-gradient(135deg, #3b82f6 0%, #a855f7 100%);
+            --text-primary: #f1f5f9;
+            --text-secondary: #b9c3e0;
+            --text-muted: #6a789b;
+            --glow-sm: 0 0 8px rgba(168, 85, 247, 0.3), 0 8px 20px rgba(0,0,0,0.3);
+            --glow-card: 0 20px 35px -12px rgba(0,0,0,0.5), 0 0 0 1px rgba(168,85,247,0.15);
+            --border-radius-card: 28px;
+            --border-radius-element: 18px;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, #0b0e1a 0%, #060812 100%);
+            font-family: 'Inter', 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* subtle grid overlay (cyber pattern) */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(80, 60, 200, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(80, 60, 200, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* main container */
+        .dashboard-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 1.8rem 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* glassmorphism navbar */
+        .glass-nav {
+            background: rgba(12, 15, 28, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 80px;
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            padding: 0.8rem 2rem;
+            margin-bottom: 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+        }
+
+        .logo h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .logo span {
+            font-size: 0.8rem;
+            background: none;
+            color: var(--neon-pink);
+            font-weight: 500;
+        }
+
+        .user-glow {
+            display: flex;
+            align-items: center;
+            gap: 1.4rem;
+        }
+        .user-badge {
+            background: rgba(168, 85, 247, 0.2);
+            backdrop-filter: blur(4px);
+            padding: 0.5rem 1.3rem;
+            border-radius: 40px;
+            border: 1px solid rgba(168, 85, 247, 0.5);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .user-badge i {
+            color: var(--neon-purple);
+            margin-right: 8px;
+        }
+        .logout-neon {
+            background: rgba(236, 72, 153, 0.15);
+            border: 1px solid rgba(236, 72, 153, 0.5);
+            padding: 0.45rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: 0.25s;
+            cursor: default;
+        }
+
+        /* welcome neon banner */
+        .welcome-neon {
+            background: linear-gradient(115deg, rgba(12, 20, 35, 0.8) 0%, rgba(20, 16, 48, 0.7) 100%);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius-card);
+            padding: 2rem 2rem;
+            margin-bottom: 2.8rem;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glow-card);
+            position: relative;
+            overflow: hidden;
+        }
+        .welcome-neon::after {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -20%;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(168,85,247,0.2) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .welcome-neon h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #ffffff 30%, #d8b4fe 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .glow-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(168,85,247,0.2);
+            border-radius: 40px;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border-left: 2px solid var(--neon-pink);
+            margin-top: 0.8rem;
+        }
+
+        /* predictor grid - 4 cards vertical style? but we need elegant vertical stacking
+           Actually we keep grid for quick access but with neon glassmorphism */
+        .predictor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 3rem;
+        }
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border-radius: var(--border-radius-element);
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            padding: 1.6rem 1.6rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        .glass-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(168,85,247,0.7);
+            box-shadow: 0 0 20px rgba(168,85,247,0.2), 0 12px 25px rgba(0,0,0,0.4);
+        }
+        .card-icon {
+            font-size: 2.5rem;
+            background: linear-gradient(145deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+        .glass-card h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+        }
+        .glass-card p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 1.3rem;
+        }
+        .neon-btn-sm {
+            background: rgba(168,85,247,0.2);
+            border: 1px solid rgba(168,85,247,0.6);
+            border-radius: 30px;
+            padding: 0.4rem 1.2rem;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: #d9b4ff;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            cursor: default;
+        }
+
+        /* big sections (vertical stack) — one after another */
+        .section-block {
+            margin-bottom: 2.5rem;
+        }
+        .section-glass {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border-radius: var(--border-radius-card);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            padding: 1.8rem 2rem;
+            transition: 0.2s;
+            box-shadow: var(--glow-card);
+        }
+        .section-title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid var(--neon-purple);
+            padding-left: 1rem;
+        }
+        .section-title i {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .two-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+        .col-neon {
+            flex: 1;
+            min-width: 250px;
+        }
+        .info-neon-list {
+            list-style: none;
+        }
+        .info-neon-list li {
+            margin-bottom: 0.9rem;
+            display: flex;
+            gap: 12px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        .info-neon-list i {
+            color: var(--neon-pink);
+            width: 1.4rem;
+            margin-top: 2px;
+        }
+        .badge-category {
+            background: rgba(168,85,247,0.25);
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-right: 0.4rem;
+        }
+        .neon-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .neon-table th, .neon-table td {
+            padding: 0.75rem 0.5rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(168,85,247,0.2);
+        }
+        .neon-table th {
+            color: var(--neon-purple);
+            font-weight: 600;
+        }
+        .scroll-table-neon {
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+        .cap-steps-neon {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin: 1rem 0;
+        }
+        .step-neon {
+            background: rgba(59,130,246,0.2);
+            backdrop-filter: blur(2px);
+            border-radius: 40px;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: 1px solid rgba(59,130,246,0.4);
+        }
+        .neon-btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--neon-purple);
+            color: var(--neon-purple);
+            padding: 0.4rem 1.4rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: default;
+            transition: 0.2s;
+        }
+        hr {
+            border-color: rgba(168,85,247,0.2);
+            margin: 1rem 0;
+        }
+        footer {
+            text-align: center;
+            padding: 1.8rem 0 1rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(168,85,247,0.2);
+            margin-top: 1rem;
+        }
+        @media (max-width: 780px) {
+            .dashboard-container {
+                padding: 1rem;
+            }
+            .section-glass {
+                padding: 1.2rem;
+            }
+            .section-title {
+                font-size: 1.4rem;
+            }
+        }
+        .glow-text {
+            color: #d9b4ff;
+        }
+        .gradient-button {
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 40px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            color: white;
+            font-size: 0.8rem;
+            box-shadow: 0 0 8px rgba(168,85,247,0.6);
+            transition: 0.2s;
+            cursor: default;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        i {
+            font-size: 0.95rem;
+        }
+        .marker-purple {
+            background: rgba(168, 85, 247, 0.2);
+            border-radius: 12px;
+            padding: 0.1rem 0.3rem;
+        }
+    </style>
+</head>
+<body>
+    
+        <!-- 1. ELIGIBILITY & CANDIDATURE (vertical block) -->
+        <div class="section-block">
+            <div class="section-glass">
+                <div class="section-title"><i class="fas fa-graduation-cap"></i> Eligibility + Candidature Matrix</div>
+                <div class="two-columns">
+                    <div class="col-neon">
+                        <h3 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 12px;"><i class="fas fa-clipboard-list"></i> Academic Minimums</h3>
+                        <p><span class="badge-category">10+2 PCM/PCB</span> Physics, Mathematics & any technical subject.</p>
+                        <p><i class="fas fa-percent"></i> <strong>Cutoff marks:</strong> <span class="marker-purple">General: 45%</span> · <span class="marker-purple">Reserved (SC/ST/OBC/EWS): 40%</span></p>
+                        <p><span class="badge-category">Exam</span> MHT-CET (State) / JEE Main (Paper 1) accepted.</p>
+                    </div>
+                    <div class="col-neon">
+                        <h3 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 12px;"><i class="fas fa-address-card"></i> Candidature Types (MH)</h3>
+                        <ul class="info-neon-list">
+                            <li><i class="fas fa-check-circle"></i> Type A: MH domicile / HSC from Maharashtra</li>
+                            <li><i class="fas fa-check-circle"></i> Type B: Parent domicile of Maharashtra</li>
+                            <li><i class="fas fa-check-circle"></i> Type C/E: Central govt employee posted in MH</li>
+                            <li><i class="fas fa-globe"></i> All India Quota: JEE Main (No domicile reqd.)</li>
+                            <li><i class="fas fa-flag-checkered"></i> Minority / NRI / JK Migrant specific quotas</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. MHT-CET SCORE vs PERCENTILE + IMPORTANT DATES 2026 -->
+        <div class="section-block">
+            <div class="section-glass">
+                <div class="section-title"><i class="fas fa-chart-simple"></i> MHT-CET Score↔Percentile & Key Dates 2026</div>
+                <div class="two-columns">
+                    <div class="col-neon">
+                        <div class="scroll-table-neon">
+                            <table class="neon-table">
+                                <thead><tr><th>Marks Range</th><th>Estimated Percentile</th></tr></thead>
+                                <tbody>
+                                    <tr><td>180–200</td><td>99.5+ (Elite)</td></tr>
+                                    <tr><td>160–179</td><td>98–99.5</td></tr>
+                                    <tr><td>140–159</td><td>95–98</td></tr>
+                                    <tr><td>120–139</td><td>90–95</td></tr>
+                                    <tr><td>100–119</td><td>80–90</td></tr>
+                                    <tr><td>80–99</td><td>70–80</td></tr>
+                                    <tr><td>60–79</td><td>50–70</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="glow-text" style="font-size: 0.7rem;"><i class="fas fa-database"></i> historic trends approximation</p>
+                    </div>
+                    <div class="col-neon">
+                        <div class="scroll-table-neon">
+                            <table class="neon-table">
+                                <thead><tr><th>Event 2026</th><th>Date</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Registration Start</td><td>Jan 10, 2026</td></tr>
+                                    <tr><td>Session 1 Last Date</td><td>Feb 24, 2026</td></tr>
+                                    <tr><td>Correction Window</td><td>Mar 5–7, 2026</td></tr>
+                                    <tr><td>Admit Card (PCM)</td><td>Apr 7, 2026</td></tr>
+                                    <tr><td>Exam Session 1</td><td>Apr 11–20, 2026</td></tr>
+                                    <tr><td>Session 2 Exam</td><td>May 12–21, 2026</td></tr>
+                                    <tr><td>Result & Counselling</td><td>June–July 2026</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. REQUIRED DOCUMENTS & CAP PROCESS (GLASS) -->
+        <div class="section-block">
+            <div class="section-glass">
+                <div class="section-title"><i class="fas fa-folder-open"></i> Documents & Centralized CAP Rounds</div>
+                <div class="two-columns">
+                    <div class="col-neon">
+                        <h3 style="margin-bottom: 10px;"><i class="fas fa-file-alt"></i> Document Checklist</h3>
+                        <div class="scroll-table-neon">
+                            <table class="neon-table">
+                                <thead><tr><th>Document</th><th>Purpose</th></tr></thead>
+                                <tbody>
+                                    <tr><td>MHT-CET / JEE Score Card</td><td>Admission eligibility</td></tr>
+                                    <tr><td>10th & 12th Marksheet</td><td>DOB & academic proof</td></tr>
+                                    <tr><td>Domicile Certificate (MH)</td><td>Home state quota</td></tr>
+                                    <tr><td>Caste Validity / Non-Creamy</td><td>Reserved category</td></tr>
+                                    <tr><td>Income Certificate</td><td>EWS eligibility</td></tr>
+                                    <tr><td>Aadhar / PAN</td><td>Identity verification</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-neon">
+                        <h3><i class="fas fa-list-ol"></i> CAP Rounds Procedure</h3>
+                        <div class="cap-steps-neon">
+                            <span class="step-neon">1. Register CET Cell</span>
+                            <span class="step-neon">2. Upload & Pay</span>
+                            <span class="step-neon">3. E-Scrutiny</span>
+                            <span class="step-neon">4. Fill Choices</span>
+                            <span class="step-neon">5. Allotment Rounds 1-4</span>
+                            <span class="step-neon">6. Freeze/Slide/Float</span>
+                            <span class="step-neon">7. College Reporting</span>
+                        </div>
+                        <p style="margin-top: 1.2rem;"><i class="fas fa-rupee-sign"></i> <strong>Reg. Fees:</strong> ₹1000 (Gen) | ₹600 (Reserved)</p>
+                        <p><i class="fas fa-laptop"></i> Fully online e-scrutiny & document verification.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. SCRUTINY CENTERS & HOME UNIVERSITY JURISDICTIONS (vertical) -->
+        <div class="section-block">
+            <div class="section-glass">
+                <div class="section-title"><i class="fas fa-building"></i> Scrutiny Hubs & University Zones</div>
+                <div class="two-columns">
+                    <div class="col-neon">
+                        <h3>CAP Verification Centers (selected)</h3>
+                        <div class="scroll-table-neon" style="max-height: 260px; overflow-y: auto;">
+                            <table class="neon-table">
+                                <thead><tr><th>Code</th><th>Institute Name</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1002</td><td>Govt College of Engg, Amravati</td></tr>
+                                    <tr><td>1101</td><td>Shri Sant Gajanan Maharaj COE, Shegaon</td></tr>
+                                    <tr><td>1114</td><td>Sipna COET, Amravati</td></tr>
+                                    <tr><td>2008</td><td>Govt College of Engg, Chh. Sambhajinagar</td></tr>
+                                    <tr><td>2020</td><td>SGGS Institute, Nanded</td></tr>
+                                    <tr><td>2113</td><td>MIT, Aurangabad</td></tr>
+                                    <tr><td>2252</td><td>Shri Shivaji Institute of Engg, Parbhani</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-neon">
+                        <h3>Home University Jurisdictions</h3>
+                        <div class="scroll-table-neon" style="max-height: 260px; overflow-y: auto;">
+                            <table class="neon-table">
+                                <thead><tr><th>University</th><th>Districts</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Dr. Babasaheb Ambedkar Marathwada Univ</td><td>Chh. Sambhajinagar, Beed, Jalna</td></tr>
+                                    <tr><td>Mumbai University</td><td>Mumbai, Thane, Palghar, Ratnagiri</td></tr>
+                                    <tr><td>Savitribai Phule Pune University</td><td>Pune, Ahmednagar, Nashik</td></tr>
+                                    <tr><td>Shivaji University</td><td>Kolhapur, Sangli, Satara</td></tr>
+                                    <tr><td>Sant Gadge Baba Amravati Univ</td><td>Akola, Amravati, Buldana, Washim</td></tr>
+                                    <tr><td>Rashtrasant Tukdoji Maharaj Nagpur Univ</td><td>Nagpur, Wardha, Bhandara</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+    <!-- 5. FAQ ACCORDION (clickable questions) -->
+    <div class="info-card">
+        <div class="card-header">
+            <i class="fas fa-question-circle"></i>
+            <h2>Predictive Intelligence · FAQ</h2>
+        </div>
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span><i class="fas fa-calendar-week" style="margin-right: 12px;"></i> When does admission process begin?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer"><p>June–July post results. Regularly monitor the CET Cell portal for official schedules and updates.</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span><i class="fas fa-file-signature"></i> JEE Main for Maharashtra colleges?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer"><p>Yes, 15% of all-India quota seats in Maharashtra engineering colleges accept JEE Main scores.</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span><i class="fas fa-id-card"></i> Domicile required for JEE?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer"><p>No, the All India quota (JEE Main) does not require a Maharashtra domicile certificate.</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span><i class="fas fa-balance-scale"></i> MHT-CET vs JEE Main?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer"><p>JEE Main provides access to NITs/IIITs & All India seats; MHT-CET is mandatory for 85% of Maharashtra state seats.</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span><i class="fas fa-chart-line"></i> Cutoff trends & predictor tools?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer"><p>Dashboard predictors include branch-specific cutoffs, multi-round analysis, IIIT/NIT prediction and historical trend comparisons.</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span><i class="fas fa-chart-pie"></i> How to use CAP comparator?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer"><p>Our tool compares seat allotment rounds 1-4, displays cutoff variations, and helps you freeze or float options.</p></div>
+            </div>
+        </div>
+        <hr style="border-color: rgba(168,85,247,0.2); margin: 1.2rem 0;">
+        <div style="display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap;">
+            <div class="gradient-button"><i class="fas fa-chart-simple"></i> AI Predictor Suite</div>
+            <div class="neon-btn-sm" style="font-size:0.85rem;"><i class="fas fa-info-circle"></i> Admission Details</div>
+        </div>
+    </div>
+
+    <footer>
+        <p><i class="fas fa-microchip"></i> EduPredict Pro · Neon Cyber Dashboard | Real-time MHT-CET & JEE Main 2026 Analytics</p>
+        <p>&copy; 2026 EduPredict Pro — Next‑gen Admission Intelligence</p>
+    </footer>
+</div>
+
+<!-- JavaScript for FAQ Accordion -->
+<script>
+    document.querySelectorAll('.faq-question').forEach(question => {
+        question.addEventListener('click', () => {
+            const parent = question.parentElement;
+            parent.classList.toggle('active');
+        });
+    });
+</script>
+
+      
+    </div>
+</body>
+</html>
+{% endblock %}
