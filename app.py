@@ -825,7 +825,10 @@ def like_message(msg_id):
         msg.likes += 1
         liked = True
     db.session.commit()
-    return jsonify({'likes': msg.likes, 'liked': liked})
+    return jsonify({'likes': msg.likes, 'liked': liked})  
+@app.route('/branches')
+def branches():
+    return render_template('branches.html')
 
 if __name__ == '__main__':
     # Create data directory if it doesn't exist

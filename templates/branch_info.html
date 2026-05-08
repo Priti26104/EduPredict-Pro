@@ -1,0 +1,1430 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engineering Branch Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #050a18;
+    --bg-secondary: #080f24;
+    --bg-card: rgba(10, 20, 50, 0.7);
+    --neon-purple: #7c3aed;
+    --neon-pink: #ec4899;
+    --neon-cyan: #06b6d4;
+    --neon-green: #10b981;
+    --neon-orange: #f59e0b;
+    --glass-border: rgba(124, 58, 237, 0.3);
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --glow-purple: 0 0 20px rgba(124, 58, 237, 0.5);
+    --glow-pink: 0 0 20px rgba(236, 72, 153, 0.5);
+    --glow-cyan: 0 0 20px rgba(6, 182, 212, 0.5);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(236, 72, 153, 0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(6, 182, 212, 0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Grid overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(124,58,237,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+
+  /* HERO SECTION */
+  .hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(236,72,153,0.3));
+    border: 1px solid rgba(124,58,237,0.5);
+    border-radius: 50px;
+    padding: 6px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--neon-cyan);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    box-shadow: var(--glow-cyan);
+  }
+
+  .hero h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(28px, 5vw, 56px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #a78bfa, #ec4899, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    text-shadow: none;
+  }
+
+  .hero p {
+    color: var(--text-secondary);
+    font-size: 18px;
+    max-width: 600px;
+    margin: 0 auto 40px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+
+  /* SEARCH BAR */
+  .search-section {
+    display: flex;
+    gap: 12px;
+    max-width: 700px;
+    margin: 0 auto 50px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .search-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--neon-purple);
+    font-size: 18px;
+  }
+
+  .search-input {
+    width: 100%;
+    background: rgba(10, 20, 50, 0.8);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 14px 16px 14px 46px;
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    outline: none;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+
+  .search-input::placeholder { color: var(--text-secondary); }
+  .search-input:focus {
+    border-color: var(--neon-purple);
+    box-shadow: var(--glow-purple);
+  }
+
+  /* FILTER TABS */
+  .filter-tabs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 50px;
+  }
+
+  .filter-btn {
+    background: rgba(10, 20, 50, 0.6);
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 8px;
+    padding: 8px 18px;
+    color: var(--text-secondary);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: linear-gradient(135deg, rgba(124,58,237,0.4), rgba(236,72,153,0.4));
+    border-color: var(--neon-purple);
+    color: white;
+    box-shadow: var(--glow-purple);
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin-bottom: 50px;
+    padding: 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    backdrop-filter: blur(20px);
+  }
+
+  .stat-item { text-align: center; }
+  .stat-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #a78bfa, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* BRANCH GRID */
+  .branches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 24px;
+    margin-bottom: 60px;
+  }
+
+  /* BRANCH CARD */
+  .branch-card {
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    position: relative;
+    cursor: pointer;
+  }
+
+  .branch-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-gradient, linear-gradient(90deg, #7c3aed, #ec4899));
+    opacity: 0.8;
+  }
+
+  .branch-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(124,58,237,0.6);
+    box-shadow: 0 20px 60px rgba(124,58,237,0.2), 0 0 0 1px rgba(124,58,237,0.2);
+  }
+
+  .card-header {
+    padding: 24px 24px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .branch-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+    background: var(--icon-bg, rgba(124,58,237,0.2));
+    border: 1px solid var(--icon-border, rgba(124,58,237,0.4));
+  }
+
+  .branch-meta { flex: 1; }
+  .branch-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .branch-category {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 50px;
+    background: var(--cat-bg, rgba(124,58,237,0.2));
+    color: var(--cat-color, #a78bfa);
+    border: 1px solid var(--cat-border, rgba(124,58,237,0.3));
+    display: inline-block;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .demand-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--neon-green);
+    margin-top: 6px;
+  }
+
+  .demand-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--neon-green);
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  /* SALARY METER */
+  .salary-section {
+    padding: 0 24px 16px;
+  }
+
+  .salary-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .salary-label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+  .salary-range {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--neon-green);
+  }
+
+  .salary-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .salary-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+    transition: width 1s ease;
+  }
+
+  .global-salary {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--neon-cyan);
+    margin-top: 6px;
+  }
+
+  /* INFO SECTIONS */
+  .card-body { padding: 0 24px 16px; }
+
+  .info-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .info-chip {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text-secondary);
+    transition: all 0.2s;
+  }
+
+  .info-chip:hover { border-color: var(--neon-purple); color: white; }
+
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+  }
+
+  /* TOP COMPANIES */
+  .companies-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .company-tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 50px;
+    background: rgba(6,182,212,0.1);
+    border: 1px solid rgba(6,182,212,0.3);
+    color: var(--neon-cyan);
+    font-weight: 600;
+  }
+
+  /* FUTURE DEMAND METER */
+  .future-meter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .meter-label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+  .meter-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink));
+    animation: meter-load 1.5s ease;
+  }
+
+  @keyframes meter-load {
+    from { width: 0 !important; }
+  }
+
+  .meter-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--neon-pink);
+    white-space: nowrap;
+  }
+
+  /* VIDEO SECTION */
+  .video-section {
+    padding: 0 24px 20px;
+  }
+
+  .video-wrapper {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(124,58,237,0.3);
+    background: #000;
+    cursor: pointer;
+  }
+
+  .video-wrapper iframe {
+    width: 100%;
+    height: 180px;
+    border: none;
+    display: block;
+  }
+
+  .video-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* EXPAND TOGGLE */
+  .card-footer {
+    padding: 12px 24px 20px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .expand-btn {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(236,72,153,0.2));
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 10px;
+    padding: 10px;
+    color: #a78bfa;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .expand-btn:hover {
+    background: linear-gradient(135deg, rgba(124,58,237,0.4), rgba(236,72,153,0.4));
+    box-shadow: var(--glow-purple);
+    color: white;
+  }
+
+  /* EXPANDED CONTENT */
+  .expanded-content {
+    display: none;
+    padding: 0 24px 16px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .expanded-content.show { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .skill-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 6px 10px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .skill-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--neon-purple);
+    flex-shrink: 0;
+  }
+
+  .entrance-exams {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .exam-tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.3);
+    color: var(--neon-orange);
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .careers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .career-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-primary);
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    border-left: 3px solid var(--neon-purple);
+  }
+
+  /* NO RESULTS */
+  .no-results {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--text-secondary);
+    display: none;
+  }
+
+  .no-results.show { display: block; }
+  .no-results-icon { font-size: 48px; margin-bottom: 16px; }
+
+  /* FLOATING PARTICLES */
+  .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    border-radius: 50%;
+    background: rgba(124,58,237,0.6);
+    animation: float-particle linear infinite;
+  }
+
+  @keyframes float-particle {
+    from { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    to { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.5); border-radius: 3px; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .branches-grid { grid-template-columns: 1fr; }
+    .skills-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="container">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">🎓 College Admission Predictor — Branch Explorer</div>
+    <h1>Engineering Branch<br>Intelligence Hub</h1>
+    <p>Explore every branch, discover career paths, salaries, future demand & top companies — all in one place.</p>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-section">
+    <div class="search-wrapper">
+      <span class="search-icon">⌕</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search branches, jobs, companies...">
+    </div>
+  </div>
+
+  <!-- FILTER TABS -->
+  <div class="filter-tabs">
+    <button class="filter-btn active" onclick="filterBranches('all', this)">All Branches</button>
+    <button class="filter-btn" onclick="filterBranches('cs', this)">CS & IT</button>
+    <button class="filter-btn" onclick="filterBranches('mechanical', this)">Mechanical</button>
+    <button class="filter-btn" onclick="filterBranches('electrical', this)">Electrical</button>
+    <button class="filter-btn" onclick="filterBranches('civil', this)">Civil</button>
+    <button class="filter-btn" onclick="filterBranches('emerging', this)">Emerging Tech</button>
+    <button class="filter-btn" onclick="filterBranches('chemical', this)">Chemical</button>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-value" id="totalCount">20</div>
+      <div class="stat-label">Branches Covered</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">₹3L–35L</div>
+      <div class="stat-label">Salary Range</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">500+</div>
+      <div class="stat-label">Career Options</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">2035</div>
+      <div class="stat-label">Future Ready</div>
+    </div>
+  </div>
+
+  <!-- BRANCHES GRID -->
+  <div class="branches-grid" id="branchesGrid"></div>
+  <div class="no-results" id="noResults">
+    <div class="no-results-icon">🔍</div>
+    <h3>No branches found</h3>
+    <p>Try a different search term</p>
+  </div>
+</div>
+
+<script>
+const branches = [
+  {
+    id: 'cse',
+    name: 'Computer Science Engineering',
+    shortName: 'CSE',
+    icon: '💻',
+    category: 'cs',
+    categoryLabel: 'CS & IT',
+    gradient: 'linear-gradient(90deg, #7c3aed, #06b6d4)',
+    iconBg: 'rgba(124,58,237,0.2)',
+    iconBorder: 'rgba(124,58,237,0.5)',
+    catBg: 'rgba(124,58,237,0.15)',
+    catColor: '#a78bfa',
+    catBorder: 'rgba(124,58,237,0.3)',
+    salaryIndia: '₹6L – ₹35L PA',
+    salaryGlobal: '$110K – $200K globally',
+    salaryPercent: 95,
+    futureDemand: 98,
+    demandText: 'Extremely High Demand',
+    companies: ['Google', 'Microsoft', 'Amazon', 'TCS', 'Infosys', 'Meta', 'Apple'],
+    exams: ['JEE Main', 'JEE Advanced', 'MHT-CET', 'VITEEE', 'SRMJEEE'],
+    skills: ['Programming', 'Data Structures', 'Algorithms', 'AI/ML', 'Cloud Computing', 'Cybersecurity', 'System Design', 'DBMS'],
+    careers: ['Software Engineer', 'ML Engineer', 'Data Scientist', 'Cloud Architect', 'Cybersecurity Analyst', 'Full Stack Developer', 'DevOps Engineer'],
+    description: 'CSE is the most sought-after branch, covering software, AI, databases, networks & cloud. Highest salary potential in engineering.',
+    youtubeId: 'SzJ46YA_RaA',
+    videoTitle: 'What is Computer Science Engineering?',
+    projects: ['Web/Mobile Apps', 'AI Solutions', 'Blockchain', 'ML Models', 'Cloud Platforms'],
+    futureNote: 'AI expected to add $15 trillion to global economy by 2030. CSE skills are at the core of every industry transformation.'
+  },
+  {
+    id: 'it',
+    name: 'Information Technology',
+    shortName: 'IT',
+    icon: '🌐',
+    category: 'cs',
+    categoryLabel: 'CS & IT',
+    gradient: 'linear-gradient(90deg, #06b6d4, #7c3aed)',
+    iconBg: 'rgba(6,182,212,0.2)',
+    iconBorder: 'rgba(6,182,212,0.5)',
+    catBg: 'rgba(6,182,212,0.15)',
+    catColor: '#22d3ee',
+    catBorder: 'rgba(6,182,212,0.3)',
+    salaryIndia: '₹6L – ₹25L PA',
+    salaryGlobal: '$90K – $160K globally',
+    salaryPercent: 85,
+    futureDemand: 90,
+    demandText: 'Very High Demand',
+    companies: ['Accenture', 'Capgemini', 'Cognizant', 'Infosys', 'Wipro', 'HCL', 'Tech Mahindra'],
+    exams: ['JEE Main', 'MHT-CET', 'VITEEE', 'State CETs'],
+    skills: ['Software Dev', 'Database Mgmt', 'Network Security', 'Web Dev', 'Cloud', 'ERP Systems', 'IT Management'],
+    careers: ['IT Analyst', 'Network Engineer', 'Database Admin', 'IT Manager', 'Systems Analyst', 'IT Consultant', 'Project Manager'],
+    description: 'IT focuses on managing and implementing technology solutions for business. Closely related to CSE but more enterprise-focused.',
+    youtubeId: 'Tzl0ELart_8',
+    videoTitle: 'Information Technology Career Overview',
+    projects: ['Enterprise Software', 'Mobile Apps', 'Cybersecurity Systems', 'ERP Solutions'],
+    futureNote: 'Digital transformation is driving massive IT adoption across every industry sector globally.'
+  },
+  {
+    id: 'aiml',
+    name: 'AI & Machine Learning Engineering',
+    shortName: 'AI/ML',
+    icon: '🤖',
+    category: 'emerging',
+    categoryLabel: 'Emerging Tech',
+    gradient: 'linear-gradient(90deg, #ec4899, #7c3aed)',
+    iconBg: 'rgba(236,72,153,0.2)',
+    iconBorder: 'rgba(236,72,153,0.5)',
+    catBg: 'rgba(236,72,153,0.15)',
+    catColor: '#f472b6',
+    catBorder: 'rgba(236,72,153,0.3)',
+    salaryIndia: '₹10L – ₹35L PA',
+    salaryGlobal: '$130K – $300K globally',
+    salaryPercent: 100,
+    futureDemand: 100,
+    demandText: '🔥 Highest Global Demand',
+    companies: ['Google DeepMind', 'OpenAI', 'Microsoft', 'Amazon AWS', 'NVIDIA', 'Anthropic', 'Meta AI'],
+    exams: ['JEE Main', 'JEE Advanced', 'VITEEE', 'BITSAT'],
+    skills: ['Python', 'Deep Learning', 'NLP', 'Computer Vision', 'TensorFlow', 'PyTorch', 'MLOps', 'Statistics'],
+    careers: ['AI Engineer', 'ML Researcher', 'Data Scientist', 'NLP Engineer', 'AI Product Manager', 'Robotics Engineer'],
+    description: 'The hottest engineering field of the decade. AI/ML engineers build intelligent systems that transform every industry.',
+    youtubeId: 'ad79nYk2keg',
+    videoTitle: 'AI & Machine Learning Engineering Explained',
+    projects: ['LLM Models', 'Recommendation Systems', 'Computer Vision Apps', 'Autonomous Systems'],
+    futureNote: 'India needs 1 million AI professionals by 2026. Global AI market to reach $1.8 trillion by 2030.'
+  },
+  {
+    id: 'aids',
+    name: 'Artificial Intelligence & Data Science',
+    shortName: 'AI & DS',
+    icon: '📊',
+    category: 'emerging',
+    categoryLabel: 'Emerging Tech',
+    gradient: 'linear-gradient(90deg, #f59e0b, #ec4899)',
+    iconBg: 'rgba(245,158,11,0.2)',
+    iconBorder: 'rgba(245,158,11,0.5)',
+    catBg: 'rgba(245,158,11,0.15)',
+    catColor: '#fbbf24',
+    catBorder: 'rgba(245,158,11,0.3)',
+    salaryIndia: '₹8L – ₹30L PA',
+    salaryGlobal: '$120K – $250K globally',
+    salaryPercent: 95,
+    futureDemand: 98,
+    demandText: 'Extremely High Demand',
+    companies: ['Google', 'Amazon', 'Flipkart', 'Zomato', 'Swiggy', 'Juspay', 'MuSigma'],
+    exams: ['JEE Main', 'JEE Advanced', 'State CETs', 'VITEEE'],
+    skills: ['Python', 'R', 'SQL', 'Big Data', 'Tableau', 'Statistics', 'ML Algorithms', 'Data Visualization'],
+    careers: ['Data Scientist', 'Data Analyst', 'Big Data Engineer', 'BI Consultant', 'AI Researcher', 'Analytics Manager'],
+    description: 'Combines AI with data science to extract insights from massive datasets. Powers business intelligence and predictive analytics.',
+    youtubeId: 'X3paOmcrTjQ',
+    videoTitle: 'What is Data Science & AI?',
+    projects: ['Predictive Analytics', 'Fraud Detection', 'Customer Segmentation', 'Real-time Dashboards'],
+    futureNote: 'Data science roles growing 36% by 2031. Every company on the planet runs on data insights.'
+  },
+  {
+    id: 'mechanical',
+    name: 'Mechanical Engineering',
+    shortName: 'MECH',
+    icon: '⚙️',
+    category: 'mechanical',
+    categoryLabel: 'Mechanical',
+    gradient: 'linear-gradient(90deg, #f59e0b, #10b981)',
+    iconBg: 'rgba(245,158,11,0.2)',
+    iconBorder: 'rgba(245,158,11,0.5)',
+    catBg: 'rgba(245,158,11,0.15)',
+    catColor: '#fbbf24',
+    catBorder: 'rgba(245,158,11,0.3)',
+    salaryIndia: '₹4L – ₹18L PA',
+    salaryGlobal: '$70K – $120K globally',
+    salaryPercent: 65,
+    futureDemand: 72,
+    demandText: 'Stable High Demand',
+    companies: ['Tata Motors', 'Mahindra', 'L&T', 'BHEL', 'Bosch', 'Caterpillar', 'ISRO', 'DRDO'],
+    exams: ['JEE Main', 'JEE Advanced', 'MHT-CET', 'GATE'],
+    skills: ['Thermodynamics', 'CAD/CAM', 'Robotics', 'Manufacturing', 'Fluid Mechanics', 'FEA', 'AutoCAD', 'SolidWorks'],
+    careers: ['Design Engineer', 'Production Engineer', 'Automotive Engineer', 'Robotics Engineer', 'HVAC Engineer', 'Nuclear Engineer', 'Manufacturing Manager'],
+    description: 'The evergreen branch. Mech engineers design everything from engines to robots to renewable energy systems.',
+    youtubeId: 'n0cX4cVPDkI',
+    videoTitle: 'Mechanical Engineering — What Do They Do?',
+    projects: ['Automotive Design', 'Robotics Systems', 'Renewable Energy', 'Thermal Power Plants'],
+    futureNote: 'Evolving with AI & IoT integration. Mechatronics and smart manufacturing driving massive demand for upgraded ME skills.'
+  },
+  {
+    id: 'civil',
+    name: 'Civil Engineering',
+    shortName: 'CIVIL',
+    icon: '🏗️',
+    category: 'civil',
+    categoryLabel: 'Civil',
+    gradient: 'linear-gradient(90deg, #10b981, #06b6d4)',
+    iconBg: 'rgba(16,185,129,0.2)',
+    iconBorder: 'rgba(16,185,129,0.5)',
+    catBg: 'rgba(16,185,129,0.15)',
+    catColor: '#34d399',
+    catBorder: 'rgba(16,185,129,0.3)',
+    salaryIndia: '₹3.5L – ₹12L PA',
+    salaryGlobal: '$65K – $120K globally',
+    salaryPercent: 55,
+    futureDemand: 75,
+    demandText: 'Stable High Demand',
+    companies: ['L&T', 'DLF', 'GMR', 'Tata Projects', 'NHAI', 'AECOM', 'Shapoorji Pallonji'],
+    exams: ['JEE Main', 'JEE Advanced', 'MHT-CET', 'GATE'],
+    skills: ['Structural Analysis', 'AutoCAD', 'Revit', 'Construction Mgmt', 'Geotechnical Eng', 'Environmental Eng', 'Surveying'],
+    careers: ['Structural Engineer', 'Urban Planner', 'Construction Manager', 'Site Engineer', 'Environmental Engineer', 'Transport Planner'],
+    description: 'Civil engineers shape the physical world — bridges, highways, dams, smart cities, and sustainable infrastructure.',
+    youtubeId: 'S49JBMmB_bk',
+    videoTitle: 'What is Civil Engineering?',
+    projects: ['Bridge Construction', 'Smart City Planning', 'Sustainable Infrastructure', 'Water Treatment'],
+    futureNote: 'Governments investing heavily in climate-resilient smart cities and infrastructure. Green construction booming worldwide.'
+  },
+  {
+    id: 'electrical',
+    name: 'Electrical Engineering',
+    shortName: 'EE',
+    icon: '⚡',
+    category: 'electrical',
+    categoryLabel: 'Electrical',
+    gradient: 'linear-gradient(90deg, #f59e0b, #ec4899)',
+    iconBg: 'rgba(245,158,11,0.2)',
+    iconBorder: 'rgba(245,158,11,0.5)',
+    catBg: 'rgba(245,158,11,0.15)',
+    catColor: '#fbbf24',
+    catBorder: 'rgba(245,158,11,0.3)',
+    salaryIndia: '₹4L – ₹18L PA',
+    salaryGlobal: '$75K – $140K globally',
+    salaryPercent: 68,
+    futureDemand: 80,
+    demandText: 'High Demand',
+    companies: ['ABB', 'Siemens', 'BHEL', 'NTPC', 'PowerGrid', 'Adani', 'Tata Power', 'Schneider'],
+    exams: ['JEE Main', 'JEE Advanced', 'MHT-CET', 'GATE'],
+    skills: ['Circuit Design', 'Power Systems', 'Control Systems', 'PLC', 'MATLAB', 'Renewable Energy', 'High Voltage', 'IoT'],
+    careers: ['Electrical Engineer', 'Power Systems Engineer', 'Control Engineer', 'Renewable Energy Engineer', 'Instrumentation Engineer', 'Electrical Consultant'],
+    description: 'Powers everything from homes to factories. Electrical engineers design, develop and maintain electrical systems.',
+    youtubeId: 'v1ANW-VxBpc',
+    videoTitle: 'Electrical Engineering Career Guide',
+    projects: ['Power Grid Systems', 'Solar Installations', 'EV Charging Systems', 'Smart Grids'],
+    futureNote: 'Energy transition to renewables creating massive demand. EV revolution needs electrical engineers urgently.'
+  },
+  {
+    id: 'ece',
+    name: 'Electronics & Telecommunication',
+    shortName: 'E&TC',
+    icon: '📡',
+    category: 'electrical',
+    categoryLabel: 'Electrical',
+    gradient: 'linear-gradient(90deg, #7c3aed, #f59e0b)',
+    iconBg: 'rgba(124,58,237,0.2)',
+    iconBorder: 'rgba(124,58,237,0.5)',
+    catBg: 'rgba(124,58,237,0.15)',
+    catColor: '#a78bfa',
+    catBorder: 'rgba(124,58,237,0.3)',
+    salaryIndia: '₹5L – ₹20L PA',
+    salaryGlobal: '$85K – $160K globally',
+    salaryPercent: 75,
+    futureDemand: 85,
+    demandText: 'Very High Demand',
+    companies: ['Qualcomm', 'Intel', 'Samsung', 'Cisco', 'MediaTek', 'ISRO', 'DRDO', 'Nokia'],
+    exams: ['JEE Main', 'JEE Advanced', 'MHT-CET', 'VITEEE', 'GATE'],
+    skills: ['VLSI Design', 'Signal Processing', 'Embedded Systems', 'IoT', '5G', 'FPGA', 'PCB Design', 'Communication Systems'],
+    careers: ['VLSI Engineer', 'Embedded Systems Engineer', 'Telecom Engineer', 'IoT Engineer', 'RF Engineer', 'Chip Designer'],
+    description: 'E&TC bridges hardware and wireless communication. Critical for 5G, IoT, semiconductors and space technology.',
+    youtubeId: '1JZG9x_VOwA',
+    videoTitle: 'Electronics & Telecom Engineering Explained',
+    projects: ['Wireless Comm Systems', 'IoT Devices', 'Semiconductor Chips', 'Satellite Systems'],
+    futureNote: '5G rollout, IoT explosion, and semiconductor boom making E&TC one of the hottest branches by 2030.'
+  },
+  {
+    id: 'chemical',
+    name: 'Chemical Engineering',
+    shortName: 'CHEM',
+    icon: '🧪',
+    category: 'chemical',
+    categoryLabel: 'Chemical',
+    gradient: 'linear-gradient(90deg, #10b981, #f59e0b)',
+    iconBg: 'rgba(16,185,129,0.2)',
+    iconBorder: 'rgba(16,185,129,0.5)',
+    catBg: 'rgba(16,185,129,0.15)',
+    catColor: '#34d399',
+    catBorder: 'rgba(16,185,129,0.3)',
+    salaryIndia: '₹4L – ₹18L PA',
+    salaryGlobal: '$80K – $150K globally',
+    salaryPercent: 65,
+    futureDemand: 70,
+    demandText: 'Stable Demand',
+    companies: ['Reliance Industries', 'ONGC', 'Indian Oil', 'BPCL', 'BASF', 'Dow Chemicals', 'Haldia Petrochemicals'],
+    exams: ['JEE Main', 'JEE Advanced', 'State CETs', 'GATE'],
+    skills: ['Process Engineering', 'Chemical Reactions', 'Thermodynamics', 'Process Control', 'HAZOP', 'Mass Transfer', 'Simulation'],
+    careers: ['Process Engineer', 'Chemical Analyst', 'Petroleum Engineer', 'Biotech Scientist', 'Pharmaceuticals Engineer', 'Environmental Engineer'],
+    description: 'Transforms raw materials into useful products. Works in oil, gas, pharmaceuticals, food, and materials industries.',
+    youtubeId: 'ZFZSguN_yCo',
+    videoTitle: 'Chemical Engineering — What is it?',
+    projects: ['Petrochemical Processing', 'Pharmaceutical Dev', 'Wastewater Treatment', 'Polymer Manufacturing'],
+    futureNote: 'Green chemistry, biodegradable materials and sustainable processes driving new demand for chemical engineers.'
+  },
+  {
+    id: 'aerospace',
+    name: 'Aerospace Engineering',
+    shortName: 'AERO',
+    icon: '🚀',
+    category: 'mechanical',
+    categoryLabel: 'Mechanical',
+    gradient: 'linear-gradient(90deg, #06b6d4, #7c3aed)',
+    iconBg: 'rgba(6,182,212,0.2)',
+    iconBorder: 'rgba(6,182,212,0.5)',
+    catBg: 'rgba(6,182,212,0.15)',
+    catColor: '#22d3ee',
+    catBorder: 'rgba(6,182,212,0.3)',
+    salaryIndia: '₹5L – ₹25L PA',
+    salaryGlobal: '$95K – $180K globally',
+    salaryPercent: 80,
+    futureDemand: 88,
+    demandText: 'High & Growing',
+    companies: ['ISRO', 'HAL', 'DRDO', 'Boeing', 'Airbus', 'SpaceX', 'Safran', 'GE Aviation'],
+    exams: ['JEE Main', 'JEE Advanced', 'IIST Entrance', 'State CETs'],
+    skills: ['Aerodynamics', 'Propulsion Systems', 'Aircraft Design', 'Avionics', 'Structural Analysis', 'CFD', 'Flight Mechanics'],
+    careers: ['Aerospace Engineer', 'Spacecraft Engineer', 'UAV Specialist', 'Flight Test Engineer', 'Propulsion Engineer', 'Satellite Engineer'],
+    description: 'Design aircraft, spacecraft, UAVs and satellites. ISRO, SpaceX and defense aviation fuel massive growth in this field.',
+    youtubeId: 'RYCZ4F4LGVM',
+    videoTitle: 'Aerospace Engineering Career Explained',
+    projects: ['Satellite Systems', 'UAV Design', 'Rocket Propulsion', 'Aircraft Design'],
+    futureNote: 'India\'s space economy targeting $44 billion by 2033. Private space boom + defense modernization = massive opportunities.'
+  },
+  {
+    id: 'cybersecurity',
+    name: 'Cybersecurity Engineering',
+    shortName: 'CYBER',
+    icon: '🛡️',
+    category: 'emerging',
+    categoryLabel: 'Emerging Tech',
+    gradient: 'linear-gradient(90deg, #ec4899, #06b6d4)',
+    iconBg: 'rgba(236,72,153,0.2)',
+    iconBorder: 'rgba(236,72,153,0.5)',
+    catBg: 'rgba(236,72,153,0.15)',
+    catColor: '#f472b6',
+    catBorder: 'rgba(236,72,153,0.3)',
+    salaryIndia: '₹5L – ₹22L PA',
+    salaryGlobal: '$100K – $200K globally',
+    salaryPercent: 85,
+    futureDemand: 95,
+    demandText: 'Critical High Demand',
+    companies: ['Palo Alto Networks', 'CrowdStrike', 'Cisco', 'IBM Security', 'Wipro', 'CERT-In', 'TCS'],
+    exams: ['JEE Main', 'State CETs', 'Certifications: CEH, CISSP'],
+    skills: ['Ethical Hacking', 'Penetration Testing', 'Network Security', 'Cryptography', 'SOC Operations', 'Incident Response', 'Cloud Security'],
+    careers: ['Ethical Hacker', 'Security Analyst', 'SOC Analyst', 'Cloud Security Engineer', 'Cybersecurity Consultant', 'CISO'],
+    description: 'Cyber attacks increased 3x in the last decade. Cybersecurity engineers protect digital infrastructure from threats.',
+    youtubeId: 'GqmQg-cszw4',
+    videoTitle: 'Cybersecurity Engineering Career',
+    projects: ['Security Audits', 'Intrusion Detection Systems', 'Zero Trust Architecture', 'Secure Cloud Deployments'],
+    futureNote: 'Job demand expected to grow 33% by 2031. India facing severe shortage of cybersecurity professionals — 1 million positions unfilled.'
+  },
+  {
+    id: 'robotics',
+    name: 'Automation & Robotics Engineering',
+    shortName: 'ROBOTICS',
+    icon: '🦾',
+    category: 'emerging',
+    categoryLabel: 'Emerging Tech',
+    gradient: 'linear-gradient(90deg, #7c3aed, #10b981)',
+    iconBg: 'rgba(124,58,237,0.2)',
+    iconBorder: 'rgba(124,58,237,0.5)',
+    catBg: 'rgba(124,58,237,0.15)',
+    catColor: '#a78bfa',
+    catBorder: 'rgba(124,58,237,0.3)',
+    salaryIndia: '₹5L – ₹20L PA',
+    salaryGlobal: '$85K – $160K globally',
+    salaryPercent: 78,
+    futureDemand: 92,
+    demandText: 'Rapidly Growing',
+    companies: ['ABB Robotics', 'Fanuc', 'KUKA', 'Yaskawa', 'Boston Dynamics', 'Tesla', 'Amazon Robotics'],
+    exams: ['JEE Main', 'JEE Advanced', 'State CETs', 'GATE'],
+    skills: ['ROS', 'PLC Programming', 'Industrial Automation', 'AI Integration', 'Computer Vision', 'Mechatronics', 'Control Systems'],
+    careers: ['Robotics Engineer', 'Automation Engineer', 'Mechatronics Engineer', 'Drone Engineer', 'Industrial Automation Specialist'],
+    description: 'Industry 4.0 is here. Robotics engineers design intelligent machines for manufacturing, healthcare, defense & logistics.',
+    youtubeId: '-6rhMKFE64k',
+    videoTitle: 'Robotics Engineering — The Future',
+    projects: ['Industrial Robots', 'Autonomous Vehicles', 'Medical Robots', 'Warehouse Automation'],
+    futureNote: 'Global robotics market to reach $218 billion by 2030. India\'s manufacturing push creating massive demand.'
+  },
+  {
+    id: 'biotech',
+    name: 'Biotechnology Engineering',
+    shortName: 'BIOTECH',
+    icon: '🧬',
+    category: 'chemical',
+    categoryLabel: 'Chemical',
+    gradient: 'linear-gradient(90deg, #10b981, #7c3aed)',
+    iconBg: 'rgba(16,185,129,0.2)',
+    iconBorder: 'rgba(16,185,129,0.5)',
+    catBg: 'rgba(16,185,129,0.15)',
+    catColor: '#34d399',
+    catBorder: 'rgba(16,185,129,0.3)',
+    salaryIndia: '₹3L – ₹15L PA',
+    salaryGlobal: '$75K – $150K globally',
+    salaryPercent: 58,
+    futureDemand: 80,
+    demandText: 'Growing Rapidly',
+    companies: ['Biocon', 'Cipla', 'Dr. Reddy\'s', 'Sun Pharma', 'Serum Institute', 'Novo Nordisk', 'Pfizer India'],
+    exams: ['JEE Main', 'State CETs', 'VITEEE', 'Private University Exams'],
+    skills: ['Genetic Engineering', 'Molecular Biology', 'Bioinformatics', 'Fermentation', 'Drug Development', 'Clinical Research', 'CRISPR'],
+    careers: ['Genetic Engineer', 'Biotech Researcher', 'Pharmaceutical Scientist', 'Clinical Data Analyst', 'Medical Device Engineer', 'Agricultural Biotechnologist'],
+    description: 'Merges biology with engineering to develop life-saving drugs, agricultural solutions and medical devices.',
+    youtubeId: 'mUVKxzJBVgw',
+    videoTitle: 'Biotechnology Engineering Career Guide',
+    projects: ['Drug Development', 'Agricultural Biotech', 'Medical Devices', 'Gene Therapy'],
+    futureNote: 'Personalized medicine market to reach $3 trillion by 2030. CRISPR, mRNA vaccines creating new career frontiers.'
+  },
+  {
+    id: 'mechatronics',
+    name: 'Mechatronics Engineering',
+    shortName: 'MECHATRO',
+    icon: '🔧',
+    category: 'mechanical',
+    categoryLabel: 'Mechanical',
+    gradient: 'linear-gradient(90deg, #f59e0b, #7c3aed)',
+    iconBg: 'rgba(245,158,11,0.2)',
+    iconBorder: 'rgba(245,158,11,0.5)',
+    catBg: 'rgba(245,158,11,0.15)',
+    catColor: '#fbbf24',
+    catBorder: 'rgba(245,158,11,0.3)',
+    salaryIndia: '₹4L – ₹16L PA',
+    salaryGlobal: '$75K – $140K globally',
+    salaryPercent: 62,
+    futureDemand: 85,
+    demandText: 'High Growing',
+    companies: ['Bosch', 'Siemens', 'ABB', 'Fanuc', 'Mahindra', 'Tata Technologies', 'L&T'],
+    exams: ['JEE Main', 'MHT-CET', 'State CETs'],
+    skills: ['Mechanical Design', 'Electronics', 'Programming', 'Control Systems', 'Robotics', 'CAD/CAM', 'PLC/SCADA'],
+    careers: ['Mechatronics Engineer', 'Automation Engineer', 'Robotics Technician', 'Product Design Engineer', 'IoT Systems Engineer'],
+    description: 'The ultimate interdisciplinary branch — combines mechanical, electrical, electronics and computer engineering.',
+    youtubeId: 'eTMw-uPmGUc',
+    videoTitle: 'What is Mechatronics Engineering?',
+    projects: ['Smart Manufacturing', 'Autonomous Robots', 'Smart Home Systems', 'Industrial IoT'],
+    futureNote: 'Smart manufacturing and Industry 4.0 making mechatronics one of the most future-proof engineering branches.'
+  },
+  {
+    id: 'environmental',
+    name: 'Civil & Environmental Engineering',
+    shortName: 'ENV. ENGG',
+    icon: '🌱',
+    category: 'civil',
+    categoryLabel: 'Civil',
+    gradient: 'linear-gradient(90deg, #10b981, #06b6d4)',
+    iconBg: 'rgba(16,185,129,0.2)',
+    iconBorder: 'rgba(16,185,129,0.5)',
+    catBg: 'rgba(16,185,129,0.15)',
+    catColor: '#34d399',
+    catBorder: 'rgba(16,185,129,0.3)',
+    salaryIndia: '₹3L – ₹12L PA',
+    salaryGlobal: '$65K – $120K globally',
+    salaryPercent: 50,
+    futureDemand: 78,
+    demandText: 'Growing with Climate Push',
+    companies: ['TERI', 'UNEP', 'CPCB', 'World Bank', 'NITI Aayog', 'EcoLabs', 'L&T Environment'],
+    exams: ['JEE Main', 'GATE', 'State CETs'],
+    skills: ['Waste Management', 'Environmental Impact Assessment', 'Sustainability', 'Water Treatment', 'Air Quality', 'GIS', 'EIA'],
+    careers: ['Environmental Engineer', 'Sustainability Consultant', 'EIA Expert', 'Water Resource Engineer', 'Climate Analyst', 'Green Building Consultant'],
+    description: 'Addresses climate change, pollution, and sustainability challenges. One of the most meaningful branches for the future.',
+    youtubeId: 'GR6H5mFoXDY',
+    videoTitle: 'Environmental Engineering — Saving the Planet',
+    projects: ['Water Treatment Plants', 'Air Quality Monitoring', 'Renewable Energy', 'Green Infrastructure'],
+    futureNote: 'Climate crisis creating millions of green jobs. Net-zero targets by 2050 require massive environmental engineering workforce.'
+  },
+  {
+    id: 'petroleum',
+    name: 'Petroleum & Petrochemical Engineering',
+    shortName: 'PETRO',
+    icon: '🛢️',
+    category: 'chemical',
+    categoryLabel: 'Chemical',
+    gradient: 'linear-gradient(90deg, #f59e0b, #10b981)',
+    iconBg: 'rgba(245,158,11,0.2)',
+    iconBorder: 'rgba(245,158,11,0.5)',
+    catBg: 'rgba(245,158,11,0.15)',
+    catColor: '#fbbf24',
+    catBorder: 'rgba(245,158,11,0.3)',
+    salaryIndia: '₹5L – ₹22L PA',
+    salaryGlobal: '$90K – $170K globally',
+    salaryPercent: 75,
+    futureDemand: 60,
+    demandText: 'Moderate (Transitioning)',
+    companies: ['ONGC', 'Indian Oil', 'BPCL', 'Shell', 'ExxonMobil', 'Reliance', 'HPCL'],
+    exams: ['JEE Main', 'JEE Advanced', 'State CETs', 'GATE'],
+    skills: ['Reservoir Engineering', 'Drilling Engineering', 'Petroleum Geology', 'Process Engineering', 'Pipeline Design', 'EHS'],
+    careers: ['Petroleum Engineer', 'Reservoir Engineer', 'Drilling Engineer', 'Production Engineer', 'Refinery Engineer'],
+    description: 'Focuses on extraction, processing and distribution of petroleum and gas. High pay, global opportunities.',
+    youtubeId: 'jqkE0bvMNHk',
+    videoTitle: 'Petroleum Engineering Career Overview',
+    projects: ['Oil Well Drilling', 'Refinery Processes', 'Pipeline Networks', 'LNG Plants'],
+    futureNote: 'While oil demand persists, transition to hydrogen and biofuels creating new opportunities for petrochemical engineers.'
+  },
+  {
+    id: 'computer',
+    name: 'Computer Engineering',
+    shortName: 'COMP ENGG',
+    icon: '🖥️',
+    category: 'cs',
+    categoryLabel: 'CS & IT',
+    gradient: 'linear-gradient(90deg, #06b6d4, #ec4899)',
+    iconBg: 'rgba(6,182,212,0.2)',
+    iconBorder: 'rgba(6,182,212,0.5)',
+    catBg: 'rgba(6,182,212,0.15)',
+    catColor: '#22d3ee',
+    catBorder: 'rgba(6,182,212,0.3)',
+    salaryIndia: '₹6L – ₹30L PA',
+    salaryGlobal: '$100K – $180K globally',
+    salaryPercent: 90,
+    futureDemand: 93,
+    demandText: 'Very High Demand',
+    companies: ['TCS', 'Infosys', 'Wipro', 'Google', 'Microsoft', 'Oracle', 'Accenture', 'IBM'],
+    exams: ['JEE Main', 'MHT-CET', 'State CETs', 'VITEEE'],
+    skills: ['C/C++', 'Java', 'Python', 'Computer Architecture', 'OS', 'Networks', 'Database', 'Software Engineering'],
+    careers: ['Software Developer', 'Systems Programmer', 'Network Engineer', 'Backend Engineer', 'System Architect', 'Technical Lead'],
+    description: 'Similar to CSE with more hardware focus. Covers both software and computer hardware design and architecture.',
+    youtubeId: 'SzJ46YA_RaA',
+    videoTitle: 'Computer Engineering vs CSE',
+    projects: ['Operating Systems', 'Compiler Design', 'Network Protocols', 'Embedded Applications'],
+    futureNote: 'Hardware-software convergence through IoT and edge computing creating unique demand for computer engineers.'
+  },
+  {
+    id: 'automobile',
+    name: 'Automobile Engineering',
+    shortName: 'AUTO',
+    icon: '🚗',
+    category: 'mechanical',
+    categoryLabel: 'Mechanical',
+    gradient: 'linear-gradient(90deg, #ec4899, #f59e0b)',
+    iconBg: 'rgba(236,72,153,0.2)',
+    iconBorder: 'rgba(236,72,153,0.5)',
+    catBg: 'rgba(236,72,153,0.15)',
+    catColor: '#f472b6',
+    catBorder: 'rgba(236,72,153,0.3)',
+    salaryIndia: '₹3.5L – ₹15L PA',
+    salaryGlobal: '$70K – $130K globally',
+    salaryPercent: 58,
+    futureDemand: 75,
+    demandText: 'Evolving with EV Boom',
+    companies: ['Tata Motors', 'Maruti Suzuki', 'Mahindra', 'Hero MotoCorp', 'TVS', 'Ola Electric', 'Ather'],
+    exams: ['JEE Main', 'MHT-CET', 'State CETs'],
+    skills: ['Vehicle Design', 'Engine Technology', 'EV Systems', 'CAD/CAM', 'Automotive Electronics', 'ADAS', 'Embedded Systems'],
+    careers: ['Automotive Engineer', 'EV Engineer', 'Design Engineer', 'Quality Engineer', 'R&D Engineer', 'NVH Engineer'],
+    description: 'Designs vehicles from combustion engines to electric vehicles. The EV revolution is transforming this branch.',
+    youtubeId: 'u1mSEhvVGQo',
+    videoTitle: 'Automobile Engineering in the EV Era',
+    projects: ['EV Battery Systems', 'ADAS Technology', 'Autonomous Vehicles', 'Vehicle Aerodynamics'],
+    futureNote: 'India\'s EV market to reach $200 billion by 2030. EV engineers are among the most sought-after globally.'
+  },
+  {
+    id: 'food',
+    name: 'Food Technology Engineering',
+    shortName: 'FOOD TECH',
+    icon: '🍱',
+    category: 'chemical',
+    categoryLabel: 'Chemical',
+    gradient: 'linear-gradient(90deg, #10b981, #f59e0b)',
+    iconBg: 'rgba(16,185,129,0.2)',
+    iconBorder: 'rgba(16,185,129,0.5)',
+    catBg: 'rgba(16,185,129,0.15)',
+    catColor: '#34d399',
+    catBorder: 'rgba(16,185,129,0.3)',
+    salaryIndia: '₹3L – ₹10L PA',
+    salaryGlobal: '$55K – $100K globally',
+    salaryPercent: 42,
+    futureDemand: 65,
+    demandText: 'Stable Growing',
+    companies: ['Nestle', 'ITC', 'Britannia', 'Amul', 'Dabur', 'Pepsico India', 'HUL', 'FSSAI'],
+    exams: ['JEE Main', 'State CETs', 'Private University Exams'],
+    skills: ['Food Processing', 'Quality Control', 'Food Safety', 'Packaging', 'Nutrition Science', 'Microbiology', 'HACCP'],
+    careers: ['Food Technologist', 'Quality Control Engineer', 'R&D Engineer', 'Food Safety Officer', 'Production Manager', 'Regulatory Affairs Specialist'],
+    description: 'Applies science and engineering to the production, processing, packaging and preservation of food products.',
+    youtubeId: 'fGSQTyW7_Pg',
+    videoTitle: 'Food Technology Engineering Overview',
+    projects: ['Food Processing Lines', 'New Product Development', 'Packaging Innovation', 'Food Safety Systems'],
+    futureNote: 'India\'s food processing industry targeted to reach $535 billion. Rising demand for processed, packaged and healthy foods.'
+  },
+  {
+    id: 'instrumentation',
+    name: 'Instrumentation Engineering',
+    shortName: 'INST ENGG',
+    icon: '📏',
+    category: 'electrical',
+    categoryLabel: 'Electrical',
+    gradient: 'linear-gradient(90deg, #7c3aed, #06b6d4)',
+    iconBg: 'rgba(124,58,237,0.2)',
+    iconBorder: 'rgba(124,58,237,0.5)',
+    catBg: 'rgba(124,58,237,0.15)',
+    catColor: '#a78bfa',
+    catBorder: 'rgba(124,58,237,0.3)',
+    salaryIndia: '₹3.5L – ₹14L PA',
+    salaryGlobal: '$65K – $120K globally',
+    salaryPercent: 52,
+    futureDemand: 68,
+    demandText: 'Steady Demand',
+    companies: ['ABB', 'Honeywell', 'Emerson', 'Yokogawa', 'Siemens', 'BHEL', 'NTPC', 'ISRO'],
+    exams: ['JEE Main', 'MHT-CET', 'State CETs', 'GATE'],
+    skills: ['Sensors & Transducers', 'Process Control', 'SCADA', 'PLC', 'DCS', 'Flow Measurement', 'Calibration'],
+    careers: ['Instrumentation Engineer', 'Process Control Engineer', 'Calibration Engineer', 'Automation Specialist', 'Field Service Engineer'],
+    description: 'Focuses on measuring, monitoring and controlling industrial processes. Critical for oil, gas, pharma and power sectors.',
+    youtubeId: 'RG5pMjU6TQs',
+    videoTitle: 'Instrumentation Engineering Explained',
+    projects: ['Industrial Automation', 'Process Control Systems', 'Smart Sensors', 'SCADA Systems'],
+    futureNote: 'Industry 4.0 and IIoT (Industrial IoT) dramatically increasing demand for advanced instrumentation engineers.'
+  },
+  {
+    id: 'mining',
+    name: 'Mining Engineering',
+    shortName: 'MINING',
+    icon: '⛏️',
+    category: 'mechanical',
+    categoryLabel: 'Mechanical',
+    gradient: 'linear-gradient(90deg, #94a3b8, #f59e0b)',
+    iconBg: 'rgba(148,163,184,0.2)',
+    iconBorder: 'rgba(148,163,184,0.5)',
+    catBg: 'rgba(148,163,184,0.15)',
+    catColor: '#cbd5e1',
+    catBorder: 'rgba(148,163,184,0.3)',
+    salaryIndia: '₹4L – ₹16L PA',
+    salaryGlobal: '$75K – $130K globally',
+    salaryPercent: 58,
+    futureDemand: 65,
+    demandText: 'Stable Niche Demand',
+    companies: ['Coal India', 'NMDC', 'SAIL', 'Vedanta', 'Tata Steel', 'Hindustan Zinc', 'Rio Tinto'],
+    exams: ['JEE Main', 'State CETs', 'GATE'],
+    skills: ['Mine Planning', 'Geotechnical Eng', 'Drilling & Blasting', 'Mine Safety', 'Ore Processing', 'Surveying'],
+    careers: ['Mine Engineer', 'Geological Engineer', 'Mine Safety Engineer', 'Mineral Processing Engineer', 'Mining Consultant'],
+    description: 'Plans and manages extraction of minerals, coal and metals. Critical for India\'s industrial and economic development.',
+    youtubeId: 'DsjkNXDWHBc',
+    videoTitle: 'Mining Engineering Career Overview',
+    projects: ['Underground Mine Design', 'Ore Processing Plants', 'Environmental Reclamation', 'Mine Safety Systems'],
+    futureNote: 'Critical minerals for EV batteries (lithium, cobalt) and renewable energy creating new mining opportunities globally.'
+  }
+];
+
+let activeFilter = 'all';
+let searchTerm = '';
+
+function renderBranches() {
+  const grid = document.getElementById('branchesGrid');
+  const noResults = document.getElementById('noResults');
+  
+  let filtered = branches.filter(b => {
+    const matchFilter = activeFilter === 'all' || b.category === activeFilter;
+    const matchSearch = !searchTerm || 
+      b.name.toLowerCase().includes(searchTerm) ||
+      b.careers.some(c => c.toLowerCase().includes(searchTerm)) ||
+      b.companies.some(c => c.toLowerCase().includes(searchTerm)) ||
+      b.skills.some(s => s.toLowerCase().includes(searchTerm));
+    return matchFilter && matchSearch;
+  });
+
+  document.getElementById('totalCount').textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    grid.style.display = 'none';
+    noResults.classList.add('show');
+    return;
+  }
+
+  grid.style.display = 'grid';
+  noResults.classList.remove('show');
+
+  grid.innerHTML = filtered.map(b => `
+    <div class="branch-card" style="--card-gradient: ${b.gradient};" data-id="${b.id}">
+      <div class="card-header">
+        <div class="branch-icon" style="background: ${b.iconBg}; border-color: ${b.iconBorder};">${b.icon}</div>
+        <div class="branch-meta">
+          <div class="branch-name">${b.name}</div>
+          <span class="branch-category" style="background: ${b.catBg}; color: ${b.catColor}; border-color: ${b.catBorder};">${b.categoryLabel}</span>
+          <div class="demand-badge">
+            <div class="demand-dot"></div>
+            ${b.demandText}
+          </div>
+        </div>
+      </div>
+
+      <div class="salary-section">
+        <div class="salary-header">
+          <span class="salary-label">India Salary</span>
+          <span class="salary-range">${b.salaryIndia}</span>
+        </div>
+        <div class="salary-bar"><div class="salary-fill" style="width: ${b.salaryPercent}%;"></div></div>
+        <div class="global-salary">🌍 ${b.salaryGlobal}</div>
+      </div>
+
+      <div class="card-body">
+        <div class="section-label">Top Companies</div>
+        <div class="companies-row">
+          ${b.companies.slice(0,5).map(c => `<span class="company-tag">${c}</span>`).join('')}
+        </div>
+        <div class="future-meter">
+          <span class="meter-label">Future Demand</span>
+          <div class="meter-track"><div class="meter-fill" style="width: ${b.futureDemand}%;"></div></div>
+          <span class="meter-value">${b.futureDemand}/100</span>
+        </div>
+      </div>
+
+      <!-- VIDEO -->
+      <div class="video-section">
+        <div class="video-label">📺 Career Overview Video</div>
+        <div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/${b.youtubeId}?rel=0&modestbranding=1" 
+            title="${b.videoTitle}" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowfullscreen
+            loading="lazy">
+          </iframe>
+        </div>
+      </div>
+
+      <!-- EXPANDED -->
+      <div class="expanded-content" id="expand-${b.id}">
+        <div class="section-label">Key Skills</div>
+        <div class="skills-grid">
+          ${b.skills.map(s => `<div class="skill-item"><div class="skill-dot"></div>${s}</div>`).join('')}
+        </div>
+        
+        <div class="section-label">Entrance Exams</div>
+        <div class="entrance-exams">
+          ${b.exams.map(e => `<span class="exam-tag">${e}</span>`).join('')}
+        </div>
+
+        <div class="section-label">Career Paths</div>
+        <div class="careers-list">
+          ${b.careers.map(c => `<div class="career-item">💼 ${c}</div>`).join('')}
+        </div>
+
+        <div class="section-label" style="margin-top: 14px;">Future Outlook</div>
+        <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; padding: 10px; background: rgba(124,58,237,0.08); border-radius: 8px; border-left: 3px solid var(--neon-purple);">
+          ${b.futureNote}
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="expand-btn" onclick="toggleExpand('${b.id}', this)">
+          ▼ View Skills, Exams & Career Paths
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleExpand(id, btn) {
+  const content = document.getElementById(`expand-${id}`);
+  content.classList.toggle('show');
+  btn.textContent = content.classList.contains('show') 
+    ? '▲ Collapse Details' 
+    : '▼ View Skills, Exams & Career Paths';
+}
+
+function filterBranches(cat, btn) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBranches();
+}
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchTerm = e.target.value.toLowerCase();
+  renderBranches();
+});
+
+// Floating particles
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      animation-duration: ${8 + Math.random() * 15}s;
+      animation-delay: ${Math.random() * 10}s;
+      width: ${1 + Math.random() * 3}px;
+      height: ${1 + Math.random() * 3}px;
+      background: rgba(${Math.random() > 0.5 ? '124,58,237' : '236,72,153'}, 0.4);
+    `;
+    container.appendChild(p);
+  }
+}
+
+createParticles();
+renderBranches();
+</script>
+</body>
+</html>
+

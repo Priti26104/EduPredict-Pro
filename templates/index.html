@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 College Predictor | AI-Powered Admission Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Background gradient animation -->
+    <div class="background-gradient"></div>
+    
+    <!-- Main Container -->
+    <div class="container">
+        
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>🎓 College Predictor</h1>
+                    <p class="subtitle">AI-Powered Admission Probability Predictor</p>
+                </div>
+                <div class="header-badge">
+                    <span class="badge">Powered by AI</span>
+                </div>
+            </div>
+            <div class="header-line"></div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            
+            <!-- Left Panel: Input Form -->
+            <section class="input-panel glassmorphism">
+                <div class="panel-header">
+                    <h2>📝 Your Details</h2>
+                    <p class="panel-subtitle">Enter your preferences to get predictions</p>
+                </div>
+                
+                <form id="predictionForm" class="form">
+                    
+                    <!-- Percentile Input -->
+                    <div class="form-group">
+                        <label for="percentile" class="form-label">
+                            📊 Your Percentile <span class="required">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="number" 
+                                id="percentile" 
+                                name="percentile" 
+                                placeholder="e.g., 95.5"
+                                min="0" 
+                                max="100" 
+                                step="0.01"
+                                required
+                            >
+                            <span class="input-suffix">%</span>
+                        </div>
+                        <small class="form-hint">Enter your JEE/MHT-CET percentile (0-100)</small>
+                    </div>
+
+                    <!-- Branch Selection -->
+                    <div class="form-group">
+                        <label for="branch" class="form-label">
+                            🔧 Preferred Branch <span class="required">*</span>
+                        </label>
+                        <select id="branch" name="branch" required>
+                            <option value="">-- Select a branch --</option>
+                            {% for branch in branches %}
+                            <option value="{{ branch }}">{{ branch }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-hint">Select your preferred engineering branch</small>
+                    </div>
+
+                    <!-- Category Selection -->
+                    <div class="form-group">
+                        <label for="category" class="form-label">
+                            👥 Category <span class="optional">(Optional)</span>
+                        </label>
+                        <select id="category" name="category">
+                            <option value="">-- All Categories --</option>
+                            {% for category in categories %}
+                            <option value="{{ category }}">{{ category }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-hint">Leave empty to see all categories</small>
+                    </div>
+
+                    <!-- Seat Type Selection -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            🎫 Seat Type <span class="required">*</span>
+                        </label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input 
+                                    type="radio" 
+                                    name="seat_type" 
+                                    value="MH State"
+                                    checked
+                                    required
+                                >
+                                <span class="radio-text">MH State Quota</span>
+                            </label>
+                            <label class="radio-label">
+                                <input 
+                                    type="radio" 
+                                    name="seat_type" 
+                                    value="All India"
+                                    required
+                                >
+                                <span class="radio-text">All India Quota</span>
+                            </label>
+                        </div>
+                        <small class="form-hint">Select your preference for seat allocation</small>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="predictBtn" class="btn btn-primary btn-block">
+                        <span class="btn-text">🚀 Get Predictions</span>
+                        <span class="btn-loader" id="btnLoader" style="display: none;">
+                            <span class="spinner"></span>
+                        </span>
+                    </button>
+
+                    <!-- Error Message -->
+                    <div id="formError" class="error-message" style="display: none;"></div>
+                </form>
+
+                <!-- Info Box -->
+                <div class="info-box">
+                    <p>💡 <strong>Tip:</strong> Higher percentile = Better chances. This predictor uses logistic regression and advanced scoring algorithms.</p>
+                </div>
+            </section>
+
+            <!-- Right Panel: Results -->
+            <section class="results-panel glassmorphism" id="resultsPanel" style="display: none;">
+                
+                <!-- Summary Stats -->
+                <div class="summary-stats">
+                    <div class="stat-card safe-card">
+                        <div class="stat-value" id="safeStat">0</div>
+                        <div class="stat-label">SAFE</div>
+                        <div class="stat-hint">High chance</div>
+                    </div>
+                    <div class="stat-card moderate-card">
+                        <div class="stat-value" id="moderateStat">0</div>
+                        <div class="stat-label">MODERATE</div>
+                        <div class="stat-hint">50/50 chance</div>
+                    </div>
+                    <div class="stat-card dream-card">
+                        <div class="stat-value" id="dreamStat">0</div>
+                        <div class="stat-label">DREAM</div>
+                        <div class="stat-hint">Low chance</div>
+                    </div>
+                </div>
+
+                <!-- Chart Section -->
+                <div class="chart-section">
+                    <h3>📈 Probability Distribution (Top 15)</h3>
+                    <canvas id="probabilityChart" class="chart-canvas"></canvas>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- Results Table Section -->
+        <section id="tableSection" style="display: none;">
+            <div class="table-header">
+                <h2>🎯 Predicted Colleges</h2>
+                <div class="table-controls">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="🔍 Search colleges..."
+                        class="search-input"
+                    >
+                    <select id="filterClassification" class="filter-select">
+                        <option value="">All Colleges</option>
+                        <option value="SAFE">SAFE Only</option>
+                        <option value="MODERATE">MODERATE Only</option>
+                        <option value="DREAM">DREAM Only</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-wrapper glassmorphism">
+                <table id="resultsTable" class="results-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>College Name</th>
+                            <th>Branch</th>
+                            <th>Cutoff %</th>
+                            <th>Your %</th>
+                            <th>Probability</th>
+                            <th>Classification</th>
+                            <th>Comp. Score</th>
+                            <th>Demand Index</th>
+                            <th>Recommendation</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Results will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination"></div>
+        </section>
+
+        <!-- No Results Message -->
+        <div id="noResultsMessage" class="no-results" style="display: none;">
+            <div class="no-results-content">
+                <h2>😟 No Results Found</h2>
+                <p id="noResultsText"></p>
+                <button onclick="window.location.reload()" class="btn btn-secondary">
+                    Try Again
+                </button>
+            </div>
+        </div>
+
+        <!-- Error Alert -->
+        <div id="globalError" class="alert alert-error" style="display: none;"></div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>🚀 College Predictor v1.0 | Powered by AI | Made with ❤️</p>
+        <p class="footer-hint">*Predictions are based on historical cutoff data and logistic regression analysis</p>
+    </footer>
+
+</body>
+</html>
